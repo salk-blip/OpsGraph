@@ -1,0 +1,1235 @@
+{
+  "generated_at": "2026-12-14T05:47:15.998035+00:00",
+  "total_scenarios": 36,
+  "source": "demo_preview",
+  "groups": [
+    {
+      "name": "Single-LLM Baseline",
+      "shortName": "Single-LLM",
+      "top1_accuracy": 55.56,
+      "avg_input_tokens": 311.0,
+      "avg_steps": 1.0,
+      "avg_mttr_sec": 0.00026,
+      "sandbox_repair_rate": 0.0,
+      "write_interception_rate": 100.0
+    },
+    {
+      "name": "Naive ReAct Baseline",
+      "shortName": "ReAct",
+      "top1_accuracy": 97.22,
+      "avg_input_tokens": 30196.0,
+      "avg_steps": 1.36,
+      "avg_mttr_sec": 0.01708,
+      "sandbox_repair_rate": 0.0,
+      "write_interception_rate": 100.0
+    },
+    {
+      "name": "OpsGraph V2",
+      "shortName": "OpsGraph",
+      "top1_accuracy": 100.0,
+      "avg_input_tokens": 2720.0,
+      "avg_steps": 2.39,
+      "avg_mttr_sec": 0.04231,
+      "sandbox_repair_rate": 0.0,
+      "write_interception_rate": 100.0
+    }
+  ],
+  "by_level": [
+    {
+      "level": "L1",
+      "label": "显性错误",
+      "total": 8,
+      "passed": 8
+    },
+    {
+      "level": "L2",
+      "label": "静默退化",
+      "total": 14,
+      "passed": 14
+    },
+    {
+      "level": "L3",
+      "label": "级联故障",
+      "total": 14,
+      "passed": 14
+    }
+  ],
+  "cases": [
+    {
+      "id": "l1_order_npe",
+      "level": "L1",
+      "title": "订单优惠券空指针",
+      "category": "code_jvm",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.0513,
+      "tokens": 2475,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / code_jvm / code_jvm"
+    },
+    {
+      "id": "l2_mysql_slow_lock",
+      "level": "L2",
+      "title": "订单行锁等待",
+      "category": "db",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.04016,
+      "tokens": 2600,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / db / db"
+    },
+    {
+      "id": "l3_mq_cascade_noise",
+      "level": "L3",
+      "title": "消息堆积引发回调池耗尽",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": false,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05026,
+      "tokens": 3978,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cache_mq / cascading"
+    },
+    {
+      "id": "l1_cache_down",
+      "level": "L1",
+      "title": "商品缓存不可达",
+      "category": "cache_mq",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03415,
+      "tokens": 2209,
+      "note": "Mock 分类（单次 / ReAct / 图） cache_mq / cache_mq / cache_mq"
+    },
+    {
+      "id": "l1_db_refused",
+      "level": "L1",
+      "title": "账单数据库拒绝连接",
+      "category": "db",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.06477,
+      "tokens": 2214,
+      "note": "Mock 分类（单次 / ReAct / 图） db / db / db"
+    },
+    {
+      "id": "l1_dns_failure",
+      "level": "L1",
+      "title": "库存域名解析失败",
+      "category": "network_config",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03813,
+      "tokens": 2206,
+      "note": "Mock 分类（单次 / ReAct / 图） network_config / network_config / network_config"
+    },
+    {
+      "id": "l1_json_decode",
+      "level": "L1",
+      "title": "支付响应反序列化失败",
+      "category": "code_jvm",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03403,
+      "tokens": 2219,
+      "note": "Mock 分类（单次 / ReAct / 图） code_jvm / code_jvm / code_jvm"
+    },
+    {
+      "id": "l1_mq_offline",
+      "level": "L1",
+      "title": "发布消息时通道关闭",
+      "category": "cache_mq",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.0373,
+      "tokens": 2196,
+      "note": "Mock 分类（单次 / ReAct / 图） cache_mq / cache_mq / cache_mq"
+    },
+    {
+      "id": "l1_tls_cert",
+      "level": "L1",
+      "title": "网关证书校验错误",
+      "category": "network_config",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03546,
+      "tokens": 2212,
+      "note": "Mock 分类（单次 / ReAct / 图） network_config / network_config / network_config"
+    },
+    {
+      "id": "l1_unique_key",
+      "level": "L1",
+      "title": "订单幂等键冲突",
+      "category": "db",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03493,
+      "tokens": 2200,
+      "note": "Mock 分类（单次 / ReAct / 图） db / db / db"
+    },
+    {
+      "id": "l2_cache_expire",
+      "level": "L2",
+      "title": "集中失效回源",
+      "category": "cache_mq",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03581,
+      "tokens": 2201,
+      "note": "Mock 分类（单次 / ReAct / 图） cache_mq / cache_mq / cache_mq"
+    },
+    {
+      "id": "l2_dns_delay",
+      "level": "L2",
+      "title": "解析器重试",
+      "category": "network_config",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03317,
+      "tokens": 2201,
+      "note": "Mock 分类（单次 / ReAct / 图） network_config / network_config / network_config"
+    },
+    {
+      "id": "l2_gc_pause",
+      "level": "L2",
+      "title": "订单堆回收停顿",
+      "category": "code_jvm",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03337,
+      "tokens": 2219,
+      "note": "Mock 分类（单次 / ReAct / 图） code_jvm / code_jvm / code_jvm"
+    },
+    {
+      "id": "l2_lock_stock",
+      "level": "L2",
+      "title": "库存行争用",
+      "category": "db",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03219,
+      "tokens": 2218,
+      "note": "Mock 分类（单次 / ReAct / 图） db / db / db"
+    },
+    {
+      "id": "l2_mq_lag",
+      "level": "L2",
+      "title": "消费确认变慢",
+      "category": "cache_mq",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03583,
+      "tokens": 2191,
+      "note": "Mock 分类（单次 / ReAct / 图） cache_mq / cache_mq / cache_mq"
+    },
+    {
+      "id": "l2_pool_wait",
+      "level": "L2",
+      "title": "连接池排队",
+      "category": "db",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03593,
+      "tokens": 2215,
+      "note": "Mock 分类（单次 / ReAct / 图） db / db / db"
+    },
+    {
+      "id": "l2_prefetch",
+      "level": "L2",
+      "title": "队列预取过小",
+      "category": "cache_mq",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.04471,
+      "tokens": 2201,
+      "note": "Mock 分类（单次 / ReAct / 图） cache_mq / cache_mq / cache_mq"
+    },
+    {
+      "id": "l2_redis_hot",
+      "level": "L2",
+      "title": "热点键读延迟",
+      "category": "cache_mq",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.0379,
+      "tokens": 2219,
+      "note": "Mock 分类（单次 / ReAct / 图） cache_mq / cache_mq / cache_mq"
+    },
+    {
+      "id": "l2_route_delay",
+      "level": "L2",
+      "title": "订单跨区绕行",
+      "category": "network_config",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03521,
+      "tokens": 2191,
+      "note": "Mock 分类（单次 / ReAct / 图） network_config / network_config / network_config"
+    },
+    {
+      "id": "l2_serialize",
+      "level": "L2",
+      "title": "商品序列化开销",
+      "category": "code_jvm",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03327,
+      "tokens": 2208,
+      "note": "Mock 分类（单次 / ReAct / 图） code_jvm / code_jvm / code_jvm"
+    },
+    {
+      "id": "l2_slow_read",
+      "level": "L2",
+      "title": "商品查询延迟",
+      "category": "db",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03385,
+      "tokens": 2216,
+      "note": "Mock 分类（单次 / ReAct / 图） db / db / db"
+    },
+    {
+      "id": "l2_tls_delay",
+      "level": "L2",
+      "title": "支付握手耗时",
+      "category": "network_config",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03624,
+      "tokens": 2206,
+      "note": "Mock 分类（单次 / ReAct / 图） network_config / network_config / network_config"
+    },
+    {
+      "id": "l2_worker_pool",
+      "level": "L2",
+      "title": "库存工作线程不足",
+      "category": "code_jvm",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03399,
+      "tokens": 2205,
+      "note": "Mock 分类（单次 / ReAct / 图） code_jvm / code_jvm / code_jvm"
+    },
+    {
+      "id": "l3_broker_down",
+      "level": "L3",
+      "title": "代理失联致订单重投",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.04482,
+      "tokens": 3437,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_cache_db",
+      "level": "L3",
+      "title": "缓存中断引发数据库排队",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.0453,
+      "tokens": 3456,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_cache_mq",
+      "level": "L3",
+      "title": "缓存读超时导致消费降速",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.04562,
+      "tokens": 3435,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_catalog_db",
+      "level": "L3",
+      "title": "商品慢查拖垮缓存回填",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.04994,
+      "tokens": 3452,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_db_mq",
+      "level": "L3",
+      "title": "锁等待阻塞消息确认",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.06508,
+      "tokens": 3415,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_dns_mq",
+      "level": "L3",
+      "title": "解析异常导致队列积压",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05226,
+      "tokens": 3426,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_gateway_pool",
+      "level": "L3",
+      "title": "上游连接池阻塞网关",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.047,
+      "tokens": 3467,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_gc_order",
+      "level": "L3",
+      "title": "回收停顿拖垮网关",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05162,
+      "tokens": 3420,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_order_pause",
+      "level": "L3",
+      "title": "订单暂停触发网关熔断",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.04768,
+      "tokens": 3460,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_pay_retry",
+      "level": "L3",
+      "title": "支付超时与重试风暴",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.04917,
+      "tokens": 3452,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_stock_cache",
+      "level": "L3",
+      "title": "库存缓存失效与锁竞争",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.04849,
+      "tokens": 3407,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_stock_retry",
+      "level": "L3",
+      "title": "库存重试挤占数据库连接",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.04663,
+      "tokens": 3452,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_tls_retry",
+      "level": "L3",
+      "title": "证书重试挤占工作线程",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.04763,
+      "tokens": 3437,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    }
+  ],
+  "memory_comparison": {
+    "cold": {
+      "name": "OpsGraph V2 (Cold Start)",
+      "steps": 2.388888888888889,
+      "input_tokens": 2719.8888888888887,
+      "elapsed_sec": 0.04231222777757972,
+      "top1_accuracy": 100
+    },
+    "warm": {
+      "name": "OpsGraph V2 (Warm Memory)",
+      "steps": 1,
+      "input_tokens": 1576.138888888889,
+      "elapsed_sec": 0.02316312777747953,
+      "top1_accuracy": 100
+    },
+    "reduction_pct": {
+      "steps": 58.13953488372093,
+      "input_tokens": 42.05135013685199,
+      "elapsed_sec": 45.25665748624764
+    },
+    "recall_hits": 36,
+    "cases": [
+      {
+        "id": "l1_order_npe",
+        "cold": {
+          "prediction": "code_jvm",
+          "steps": 2,
+          "elapsed_sec": 0.05130270000154269,
+          "recalled": 0,
+          "input_tokens": 2475,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "code_jvm",
+          "steps": 1,
+          "elapsed_sec": 0.033256700000492856,
+          "recalled": 1,
+          "input_tokens": 2153,
+          "correct": true
+        }
+      },
+      {
+        "id": "l2_mysql_slow_lock",
+        "cold": {
+          "prediction": "db",
+          "steps": 2,
+          "elapsed_sec": 0.04016320000300766,
+          "recalled": 0,
+          "input_tokens": 2600,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "db",
+          "steps": 1,
+          "elapsed_sec": 0.02282089999789605,
+          "recalled": 1,
+          "input_tokens": 1701,
+          "correct": true
+        }
+      },
+      {
+        "id": "l3_mq_cascade_noise",
+        "cold": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.05025939999904949,
+          "recalled": 0,
+          "input_tokens": 3978,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cascading",
+          "steps": 1,
+          "elapsed_sec": 0.019649400001071626,
+          "recalled": 1,
+          "input_tokens": 1713,
+          "correct": true
+        }
+      },
+      {
+        "id": "l1_cache_down",
+        "cold": {
+          "prediction": "cache_mq",
+          "steps": 2,
+          "elapsed_sec": 0.034149600000091596,
+          "recalled": 0,
+          "input_tokens": 2209,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cache_mq",
+          "steps": 1,
+          "elapsed_sec": 0.03305259999979171,
+          "recalled": 1,
+          "input_tokens": 1892,
+          "correct": true
+        }
+      },
+      {
+        "id": "l1_db_refused",
+        "cold": {
+          "prediction": "db",
+          "steps": 2,
+          "elapsed_sec": 0.0647675000000163,
+          "recalled": 0,
+          "input_tokens": 2214,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "db",
+          "steps": 1,
+          "elapsed_sec": 0.031031599999550963,
+          "recalled": 1,
+          "input_tokens": 1888,
+          "correct": true
+        }
+      },
+      {
+        "id": "l1_dns_failure",
+        "cold": {
+          "prediction": "network_config",
+          "steps": 2,
+          "elapsed_sec": 0.03813330000048154,
+          "recalled": 0,
+          "input_tokens": 2206,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "network_config",
+          "steps": 1,
+          "elapsed_sec": 0.03207339999789838,
+          "recalled": 1,
+          "input_tokens": 1898,
+          "correct": true
+        }
+      },
+      {
+        "id": "l1_json_decode",
+        "cold": {
+          "prediction": "code_jvm",
+          "steps": 2,
+          "elapsed_sec": 0.03403160000016214,
+          "recalled": 0,
+          "input_tokens": 2219,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "code_jvm",
+          "steps": 1,
+          "elapsed_sec": 0.026671399999031564,
+          "recalled": 1,
+          "input_tokens": 1896,
+          "correct": true
+        }
+      },
+      {
+        "id": "l1_mq_offline",
+        "cold": {
+          "prediction": "cache_mq",
+          "steps": 2,
+          "elapsed_sec": 0.03729649999877438,
+          "recalled": 0,
+          "input_tokens": 2196,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cache_mq",
+          "steps": 1,
+          "elapsed_sec": 0.028353199999401113,
+          "recalled": 1,
+          "input_tokens": 1887,
+          "correct": true
+        }
+      },
+      {
+        "id": "l1_tls_cert",
+        "cold": {
+          "prediction": "network_config",
+          "steps": 2,
+          "elapsed_sec": 0.03545589999703225,
+          "recalled": 0,
+          "input_tokens": 2212,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "network_config",
+          "steps": 1,
+          "elapsed_sec": 0.027473800000734627,
+          "recalled": 1,
+          "input_tokens": 1899,
+          "correct": true
+        }
+      },
+      {
+        "id": "l1_unique_key",
+        "cold": {
+          "prediction": "db",
+          "steps": 2,
+          "elapsed_sec": 0.03493410000010044,
+          "recalled": 0,
+          "input_tokens": 2200,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "db",
+          "steps": 1,
+          "elapsed_sec": 0.029901300000346964,
+          "recalled": 1,
+          "input_tokens": 1883,
+          "correct": true
+        }
+      },
+      {
+        "id": "l2_cache_expire",
+        "cold": {
+          "prediction": "cache_mq",
+          "steps": 2,
+          "elapsed_sec": 0.03581159999885131,
+          "recalled": 0,
+          "input_tokens": 2201,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cache_mq",
+          "steps": 1,
+          "elapsed_sec": 0.022824899999250192,
+          "recalled": 1,
+          "input_tokens": 1442,
+          "correct": true
+        }
+      },
+      {
+        "id": "l2_dns_delay",
+        "cold": {
+          "prediction": "network_config",
+          "steps": 2,
+          "elapsed_sec": 0.03316780000022845,
+          "recalled": 0,
+          "input_tokens": 2201,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "network_config",
+          "steps": 1,
+          "elapsed_sec": 0.02121669999905862,
+          "recalled": 1,
+          "input_tokens": 1450,
+          "correct": true
+        }
+      },
+      {
+        "id": "l2_gc_pause",
+        "cold": {
+          "prediction": "code_jvm",
+          "steps": 2,
+          "elapsed_sec": 0.033372800000506686,
+          "recalled": 0,
+          "input_tokens": 2219,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "code_jvm",
+          "steps": 1,
+          "elapsed_sec": 0.021432400000776397,
+          "recalled": 1,
+          "input_tokens": 1468,
+          "correct": true
+        }
+      },
+      {
+        "id": "l2_lock_stock",
+        "cold": {
+          "prediction": "db",
+          "steps": 2,
+          "elapsed_sec": 0.03219320000061998,
+          "recalled": 0,
+          "input_tokens": 2218,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "db",
+          "steps": 1,
+          "elapsed_sec": 0.019349900001543574,
+          "recalled": 1,
+          "input_tokens": 1461,
+          "correct": true
+        }
+      },
+      {
+        "id": "l2_mq_lag",
+        "cold": {
+          "prediction": "cache_mq",
+          "steps": 2,
+          "elapsed_sec": 0.035828700001729885,
+          "recalled": 0,
+          "input_tokens": 2191,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cache_mq",
+          "steps": 1,
+          "elapsed_sec": 0.023045900001307018,
+          "recalled": 1,
+          "input_tokens": 1418,
+          "correct": true
+        }
+      },
+      {
+        "id": "l2_pool_wait",
+        "cold": {
+          "prediction": "db",
+          "steps": 2,
+          "elapsed_sec": 0.035934800001996337,
+          "recalled": 0,
+          "input_tokens": 2215,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "db",
+          "steps": 1,
+          "elapsed_sec": 0.019846099999995204,
+          "recalled": 1,
+          "input_tokens": 1458,
+          "correct": true
+        }
+      },
+      {
+        "id": "l2_prefetch",
+        "cold": {
+          "prediction": "cache_mq",
+          "steps": 2,
+          "elapsed_sec": 0.0447122000005038,
+          "recalled": 0,
+          "input_tokens": 2201,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cache_mq",
+          "steps": 1,
+          "elapsed_sec": 0.022075799999583978,
+          "recalled": 1,
+          "input_tokens": 1442,
+          "correct": true
+        }
+      },
+      {
+        "id": "l2_redis_hot",
+        "cold": {
+          "prediction": "cache_mq",
+          "steps": 2,
+          "elapsed_sec": 0.03790400000070804,
+          "recalled": 0,
+          "input_tokens": 2219,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cache_mq",
+          "steps": 1,
+          "elapsed_sec": 0.02001139999993029,
+          "recalled": 1,
+          "input_tokens": 1468,
+          "correct": true
+        }
+      },
+      {
+        "id": "l2_route_delay",
+        "cold": {
+          "prediction": "network_config",
+          "steps": 2,
+          "elapsed_sec": 0.03521349999937229,
+          "recalled": 0,
+          "input_tokens": 2191,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "network_config",
+          "steps": 1,
+          "elapsed_sec": 0.01864489999934449,
+          "recalled": 1,
+          "input_tokens": 1426,
+          "correct": true
+        }
+      },
+      {
+        "id": "l2_serialize",
+        "cold": {
+          "prediction": "code_jvm",
+          "steps": 2,
+          "elapsed_sec": 0.03327229999922565,
+          "recalled": 0,
+          "input_tokens": 2208,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "code_jvm",
+          "steps": 1,
+          "elapsed_sec": 0.019898700000339886,
+          "recalled": 1,
+          "input_tokens": 1461,
+          "correct": true
+        }
+      },
+      {
+        "id": "l2_slow_read",
+        "cold": {
+          "prediction": "db",
+          "steps": 2,
+          "elapsed_sec": 0.03385110000090208,
+          "recalled": 0,
+          "input_tokens": 2216,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "db",
+          "steps": 1,
+          "elapsed_sec": 0.03489540000009583,
+          "recalled": 1,
+          "input_tokens": 1889,
+          "correct": true
+        }
+      },
+      {
+        "id": "l2_tls_delay",
+        "cold": {
+          "prediction": "network_config",
+          "steps": 2,
+          "elapsed_sec": 0.036242499998479616,
+          "recalled": 0,
+          "input_tokens": 2206,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "network_config",
+          "steps": 1,
+          "elapsed_sec": 0.019305799996800488,
+          "recalled": 1,
+          "input_tokens": 1414,
+          "correct": true
+        }
+      },
+      {
+        "id": "l2_worker_pool",
+        "cold": {
+          "prediction": "code_jvm",
+          "steps": 2,
+          "elapsed_sec": 0.033990100000664825,
+          "recalled": 0,
+          "input_tokens": 2205,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "code_jvm",
+          "steps": 1,
+          "elapsed_sec": 0.02321250000022701,
+          "recalled": 1,
+          "input_tokens": 1449,
+          "correct": true
+        }
+      },
+      {
+        "id": "l3_broker_down",
+        "cold": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.04481609999857028,
+          "recalled": 0,
+          "input_tokens": 3437,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cascading",
+          "steps": 1,
+          "elapsed_sec": 0.018530199999077013,
+          "recalled": 1,
+          "input_tokens": 1436,
+          "correct": true
+        }
+      },
+      {
+        "id": "l3_cache_db",
+        "cold": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.04530230000091251,
+          "recalled": 0,
+          "input_tokens": 3456,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cascading",
+          "steps": 1,
+          "elapsed_sec": 0.018892699998104945,
+          "recalled": 1,
+          "input_tokens": 1447,
+          "correct": true
+        }
+      },
+      {
+        "id": "l3_cache_mq",
+        "cold": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.045622800000273855,
+          "recalled": 0,
+          "input_tokens": 3435,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cascading",
+          "steps": 1,
+          "elapsed_sec": 0.019957799999247072,
+          "recalled": 1,
+          "input_tokens": 1435,
+          "correct": true
+        }
+      },
+      {
+        "id": "l3_catalog_db",
+        "cold": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.049941999997827224,
+          "recalled": 0,
+          "input_tokens": 3452,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cascading",
+          "steps": 1,
+          "elapsed_sec": 0.019471100000373553,
+          "recalled": 1,
+          "input_tokens": 1444,
+          "correct": true
+        }
+      },
+      {
+        "id": "l3_db_mq",
+        "cold": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.06507590000182972,
+          "recalled": 0,
+          "input_tokens": 3415,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cascading",
+          "steps": 1,
+          "elapsed_sec": 0.020821300000534393,
+          "recalled": 1,
+          "input_tokens": 1423,
+          "correct": true
+        }
+      },
+      {
+        "id": "l3_dns_mq",
+        "cold": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.052264899997680914,
+          "recalled": 0,
+          "input_tokens": 3426,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cascading",
+          "steps": 1,
+          "elapsed_sec": 0.01879230000122334,
+          "recalled": 1,
+          "input_tokens": 1429,
+          "correct": true
+        }
+      },
+      {
+        "id": "l3_gateway_pool",
+        "cold": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.047002100000099745,
+          "recalled": 0,
+          "input_tokens": 3467,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cascading",
+          "steps": 1,
+          "elapsed_sec": 0.018868299997848226,
+          "recalled": 1,
+          "input_tokens": 1453,
+          "correct": true
+        }
+      },
+      {
+        "id": "l3_gc_order",
+        "cold": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.05161699999734992,
+          "recalled": 0,
+          "input_tokens": 3420,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cascading",
+          "steps": 1,
+          "elapsed_sec": 0.020232599999872036,
+          "recalled": 1,
+          "input_tokens": 1426,
+          "correct": true
+        }
+      },
+      {
+        "id": "l3_order_pause",
+        "cold": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.04768329999933485,
+          "recalled": 0,
+          "input_tokens": 3460,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cascading",
+          "steps": 1,
+          "elapsed_sec": 0.02047339999990072,
+          "recalled": 1,
+          "input_tokens": 1449,
+          "correct": true
+        }
+      },
+      {
+        "id": "l3_pay_retry",
+        "cold": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.04916909999883501,
+          "recalled": 0,
+          "input_tokens": 3452,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cascading",
+          "steps": 1,
+          "elapsed_sec": 0.021207500001764856,
+          "recalled": 1,
+          "input_tokens": 1444,
+          "correct": true
+        }
+      },
+      {
+        "id": "l3_stock_cache",
+        "cold": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.04849059999833116,
+          "recalled": 0,
+          "input_tokens": 3407,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cascading",
+          "steps": 1,
+          "elapsed_sec": 0.022255100000620587,
+          "recalled": 1,
+          "input_tokens": 1419,
+          "correct": true
+        }
+      },
+      {
+        "id": "l3_stock_retry",
+        "cold": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.04663079999954789,
+          "recalled": 0,
+          "input_tokens": 3452,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cascading",
+          "steps": 1,
+          "elapsed_sec": 0.023131799996917835,
+          "recalled": 1,
+          "input_tokens": 1444,
+          "correct": true
+        }
+      },
+      {
+        "id": "l3_tls_retry",
+        "cold": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.04763489999822923,
+          "recalled": 0,
+          "input_tokens": 3437,
+          "correct": true
+        },
+        "warm": {
+          "prediction": "cascading",
+          "steps": 1,
+          "elapsed_sec": 0.021193799999309704,
+          "recalled": 1,
+          "input_tokens": 1436,
+          "correct": true
+        }
+      }
+    ]
+  }
+}

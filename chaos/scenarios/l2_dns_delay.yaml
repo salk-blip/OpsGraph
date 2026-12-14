@@ -1,0 +1,13 @@
+id: l2_dns_delay
+level: L2
+title: 解析器重试
+category: network_config
+target_service: gateway
+injection_spec:
+  action: delay
+  duration_sec: 5
+  delay_ms: 460
+expected_root_cause_category: network_config
+expected_keywords:
+- DNS
+signal: DNS lookup retry

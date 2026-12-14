@@ -1,0 +1,13 @@
+id: l3_gc_order
+level: L3
+title: 回收停顿拖垮网关
+category: cascading
+target_service: order
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: gc_order
+expected_root_cause_category: cascading
+expected_keywords:
+- GC pause
+signal: GC pause proxy timeout

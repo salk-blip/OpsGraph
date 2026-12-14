@@ -1,0 +1,13 @@
+id: l1_unique_key
+level: L1
+title: 订单幂等键冲突
+category: db
+target_service: order
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: unique_key
+expected_root_cause_category: db
+expected_keywords:
+- DuplicateKey
+signal: DuplicateKey order_id

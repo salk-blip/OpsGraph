@@ -1,0 +1,13 @@
+id: l1_json_decode
+level: L1
+title: 支付响应反序列化失败
+category: code_jvm
+target_service: payment
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: json_decode
+expected_root_cause_category: code_jvm
+expected_keywords:
+- JsonMappingException
+signal: JsonMappingException decimal

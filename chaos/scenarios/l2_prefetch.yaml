@@ -1,0 +1,13 @@
+id: l2_prefetch
+level: L2
+title: 队列预取过小
+category: cache_mq
+target_service: payment
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: prefetch
+expected_root_cause_category: cache_mq
+expected_keywords:
+- prefetch
+signal: prefetch limited

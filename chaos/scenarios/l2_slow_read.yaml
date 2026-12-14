@@ -1,0 +1,12 @@
+id: l2_slow_read
+level: L2
+title: 商品查询延迟
+category: db
+target_service: mysql
+injection_spec:
+  action: slow
+  duration_sec: 5
+expected_root_cause_category: db
+expected_keywords:
+- slow query
+signal: slow query elapsed=800ms

@@ -1,0 +1,12 @@
+id: l3_catalog_db
+level: L3
+title: 商品慢查拖垮缓存回填
+category: cascading
+target_service: mysql
+injection_spec:
+  action: slow
+  duration_sec: 5
+expected_root_cause_category: cascading
+expected_keywords:
+- slow query
+signal: slow query cache refill stalled

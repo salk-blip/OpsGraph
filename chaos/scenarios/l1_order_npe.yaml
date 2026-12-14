@@ -1,0 +1,13 @@
+id: l1_order_npe
+level: L1
+title: 订单优惠券空指针
+category: code_jvm
+target_service: order
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: order_npe
+expected_root_cause_category: code_jvm
+expected_keywords:
+- NullPointerException
+signal: coupon dereference

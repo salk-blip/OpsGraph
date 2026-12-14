@@ -1,0 +1,13 @@
+id: l2_cache_expire
+level: L2
+title: 集中失效回源
+category: cache_mq
+target_service: catalog
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: cache_expire
+expected_root_cause_category: cache_mq
+expected_keywords:
+- cache miss
+signal: cache miss burst

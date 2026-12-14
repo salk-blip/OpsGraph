@@ -1,0 +1,12 @@
+id: l1_cache_down
+level: L1
+title: 商品缓存不可达
+category: cache_mq
+target_service: redis
+injection_spec:
+  action: pause
+  duration_sec: 5
+expected_root_cause_category: cache_mq
+expected_keywords:
+- Redis
+signal: Redis connection refused

@@ -1,0 +1,12 @@
+id: l1_db_refused
+level: L1
+title: 账单数据库拒绝连接
+category: db
+target_service: mysql
+injection_spec:
+  action: pause
+  duration_sec: 5
+expected_root_cause_category: db
+expected_keywords:
+- SQLSTATE
+signal: SQLSTATE connection refused

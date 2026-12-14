@@ -1,0 +1,13 @@
+id: l2_mysql_slow_lock
+level: L2
+title: 订单行锁等待
+category: db
+target_service: mysql
+injection_spec:
+  action: lock
+  duration_sec: 5
+  row_id: 2
+expected_root_cause_category: db
+expected_keywords:
+- row lock
+signal: InnoDB row lock wait

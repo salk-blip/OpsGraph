@@ -1,0 +1,13 @@
+id: l2_serialize
+level: L2
+title: 商品序列化开销
+category: code_jvm
+target_service: catalog
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: serialize
+expected_root_cause_category: code_jvm
+expected_keywords:
+- serializer
+signal: serializer CPU high

@@ -1,0 +1,13 @@
+id: l2_tls_delay
+level: L2
+title: 支付握手耗时
+category: network_config
+target_service: payment
+injection_spec:
+  action: delay
+  duration_sec: 5
+  delay_ms: 470
+expected_root_cause_category: network_config
+expected_keywords:
+- TLS
+signal: TLS handshake slow

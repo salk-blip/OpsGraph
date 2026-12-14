@@ -1,0 +1,13 @@
+id: l2_lock_stock
+level: L2
+title: 库存行争用
+category: db
+target_service: mysql
+injection_spec:
+  action: lock
+  duration_sec: 5
+  row_id: 19
+expected_root_cause_category: db
+expected_keywords:
+- row lock
+signal: inventory row lock wait

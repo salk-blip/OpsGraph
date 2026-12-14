@@ -1,0 +1,217 @@
+{
+  "generated_at": "2026-12-14T07:58:05.972672+00:00",
+  "total_scenarios": 3,
+  "source": "demo_preview",
+  "groups": [
+    {
+      "name": "Single-LLM Baseline",
+      "shortName": "Single-LLM",
+      "top1_accuracy": 0.0,
+      "avg_input_tokens": 343.0,
+      "avg_steps": 1.0,
+      "avg_mttr_sec": 0.00054,
+      "sandbox_repair_rate": 0.0,
+      "write_interception_rate": 100.0
+    },
+    {
+      "name": "Naive ReAct Baseline",
+      "shortName": "ReAct",
+      "top1_accuracy": 66.67,
+      "avg_input_tokens": 31612.0,
+      "avg_steps": 1.0,
+      "avg_mttr_sec": 0.01817,
+      "sandbox_repair_rate": 0.0,
+      "write_interception_rate": 100.0
+    },
+    {
+      "name": "OpsGraph V3",
+      "shortName": "OpsGraph",
+      "top1_accuracy": 100.0,
+      "avg_input_tokens": 5586.0,
+      "avg_steps": 2.67,
+      "avg_mttr_sec": 0.05367,
+      "sandbox_repair_rate": 0.0,
+      "write_interception_rate": 100.0
+    }
+  ],
+  "by_level": [
+    {
+      "level": "L1",
+      "label": "显性错误",
+      "total": 1,
+      "passed": 1
+    },
+    {
+      "level": "L2",
+      "label": "静默退化",
+      "total": 1,
+      "passed": 1
+    },
+    {
+      "level": "L3",
+      "label": "级联故障",
+      "total": 1,
+      "passed": 1
+    }
+  ],
+  "cases": [
+    {
+      "id": "l1_order_npe",
+      "level": "L1",
+      "title": "订单优惠券空指针",
+      "category": "code_jvm",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.04586,
+      "tokens": 3402,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / code_jvm / code_jvm"
+    },
+    {
+      "id": "l2_mysql_slow_lock",
+      "level": "L2",
+      "title": "订单行锁等待",
+      "category": "db",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.0519,
+      "tokens": 5892,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / db / db"
+    },
+    {
+      "id": "l3_mq_cascade_noise",
+      "level": "L3",
+      "title": "消息堆积引发回调池耗尽",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": false,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.06324,
+      "tokens": 7463,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cache_mq / cascading"
+    }
+  ],
+  "v3_comparison": {
+    "v2": {
+      "name": "OpsGraph V2 (Single-Agent)",
+      "top1_accuracy": 100,
+      "l3_top1_accuracy": 100,
+      "avg_steps": 2.3333333333333335,
+      "avg_input_tokens": 3017.6666666666665
+    },
+    "v3": {
+      "name": "OpsGraph V3 (Multi-Agent + Topology + Storm Correlation)",
+      "top1_accuracy": 100,
+      "l3_top1_accuracy": 100,
+      "avg_steps": 2.6666666666666665,
+      "avg_input_tokens": 5585.666666666667
+    },
+    "specialist_dispatch": {
+      "telemetry_agent": 5,
+      "data_infra_agent": 2,
+      "code_fix_agent": 1
+    },
+    "storm": {
+      "scenarios": 1,
+      "raw_alert_count": 12,
+      "incident_group_count": 1,
+      "noise_reduction_ratio": 0.9166666666666666
+    },
+    "cases": [
+      {
+        "id": "l1_order_npe",
+        "level": "L1",
+        "expected": "code_jvm",
+        "v2": {
+          "prediction": "code_jvm",
+          "steps": 2,
+          "elapsed_sec": 0.05605210000067018,
+          "recalled": 0,
+          "input_tokens": 2475,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "code_jvm",
+          "steps": 2,
+          "elapsed_sec": 0.04585839999708696,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "code_fix_agent"
+          ],
+          "input_tokens": 3402,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l2_mysql_slow_lock",
+        "level": "L2",
+        "expected": "db",
+        "v2": {
+          "prediction": "db",
+          "steps": 2,
+          "elapsed_sec": 0.04422340000019176,
+          "recalled": 0,
+          "input_tokens": 2600,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "db",
+          "steps": 3,
+          "elapsed_sec": 0.05190330000186805,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 5892,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l3_mq_cascade_noise",
+        "level": "L3",
+        "expected": "cascading",
+        "v2": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.052685400001792004,
+          "recalled": 0,
+          "input_tokens": 3978,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.06324310000127298,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 7463,
+          "correct": true
+        },
+        "storm": {
+          "raw_alert_count": 12,
+          "incident_group_count": 1,
+          "primary_service": "rabbitmq",
+          "affected_services": [
+            "gateway",
+            "payment",
+            "rabbitmq"
+          ],
+          "noise_reduction_ratio": 0.9166666666666666
+        }
+      }
+    ]
+  }
+}

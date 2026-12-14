@@ -1,0 +1,13 @@
+id: l2_route_delay
+level: L2
+title: 订单跨区绕行
+category: network_config
+target_service: gateway
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: route_delay
+expected_root_cause_category: network_config
+expected_keywords:
+- route
+signal: route detour

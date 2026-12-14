@@ -1,0 +1,13 @@
+id: l3_tls_retry
+level: L3
+title: 证书重试挤占工作线程
+category: cascading
+target_service: payment
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: tls_retry
+expected_root_cause_category: cascading
+expected_keywords:
+- TLS
+signal: TLS retry worker queue full

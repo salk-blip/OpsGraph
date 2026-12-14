@@ -1,0 +1,1645 @@
+{
+  "generated_at": "2026-12-14T07:58:27.660036+00:00",
+  "total_scenarios": 36,
+  "source": "demo_preview",
+  "groups": [
+    {
+      "name": "Single-LLM Baseline",
+      "shortName": "Single-LLM",
+      "top1_accuracy": 55.56,
+      "avg_input_tokens": 311.0,
+      "avg_steps": 1.0,
+      "avg_mttr_sec": 0.00028,
+      "sandbox_repair_rate": 0.0,
+      "write_interception_rate": 100.0
+    },
+    {
+      "name": "Naive ReAct Baseline",
+      "shortName": "ReAct",
+      "top1_accuracy": 97.22,
+      "avg_input_tokens": 30196.0,
+      "avg_steps": 1.36,
+      "avg_mttr_sec": 0.01892,
+      "sandbox_repair_rate": 0.0,
+      "write_interception_rate": 100.0
+    },
+    {
+      "name": "OpsGraph V3",
+      "shortName": "OpsGraph",
+      "top1_accuracy": 100.0,
+      "avg_input_tokens": 5280.0,
+      "avg_steps": 2.72,
+      "avg_mttr_sec": 0.05237,
+      "sandbox_repair_rate": 0.0,
+      "write_interception_rate": 100.0
+    }
+  ],
+  "by_level": [
+    {
+      "level": "L1",
+      "label": "显性错误",
+      "total": 8,
+      "passed": 8
+    },
+    {
+      "level": "L2",
+      "label": "静默退化",
+      "total": 14,
+      "passed": 14
+    },
+    {
+      "level": "L3",
+      "label": "级联故障",
+      "total": 14,
+      "passed": 14
+    }
+  ],
+  "cases": [
+    {
+      "id": "l1_order_npe",
+      "level": "L1",
+      "title": "订单优惠券空指针",
+      "category": "code_jvm",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.05277,
+      "tokens": 3403,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / code_jvm / code_jvm"
+    },
+    {
+      "id": "l2_mysql_slow_lock",
+      "level": "L2",
+      "title": "订单行锁等待",
+      "category": "db",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05698,
+      "tokens": 5892,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / db / db"
+    },
+    {
+      "id": "l3_mq_cascade_noise",
+      "level": "L3",
+      "title": "消息堆积引发回调池耗尽",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": false,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05723,
+      "tokens": 7463,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cache_mq / cascading"
+    },
+    {
+      "id": "l1_cache_down",
+      "level": "L1",
+      "title": "商品缓存不可达",
+      "category": "cache_mq",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.0556,
+      "tokens": 5278,
+      "note": "Mock 分类（单次 / ReAct / 图） cache_mq / cache_mq / cache_mq"
+    },
+    {
+      "id": "l1_db_refused",
+      "level": "L1",
+      "title": "账单数据库拒绝连接",
+      "category": "db",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05288,
+      "tokens": 5287,
+      "note": "Mock 分类（单次 / ReAct / 图） db / db / db"
+    },
+    {
+      "id": "l1_dns_failure",
+      "level": "L1",
+      "title": "库存域名解析失败",
+      "category": "network_config",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.04348,
+      "tokens": 3217,
+      "note": "Mock 分类（单次 / ReAct / 图） network_config / network_config / network_config"
+    },
+    {
+      "id": "l1_json_decode",
+      "level": "L1",
+      "title": "支付响应反序列化失败",
+      "category": "code_jvm",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.04173,
+      "tokens": 3227,
+      "note": "Mock 分类（单次 / ReAct / 图） code_jvm / code_jvm / code_jvm"
+    },
+    {
+      "id": "l1_mq_offline",
+      "level": "L1",
+      "title": "发布消息时通道关闭",
+      "category": "cache_mq",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.04728,
+      "tokens": 5263,
+      "note": "Mock 分类（单次 / ReAct / 图） cache_mq / cache_mq / cache_mq"
+    },
+    {
+      "id": "l1_tls_cert",
+      "level": "L1",
+      "title": "网关证书校验错误",
+      "category": "network_config",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.04484,
+      "tokens": 3219,
+      "note": "Mock 分类（单次 / ReAct / 图） network_config / network_config / network_config"
+    },
+    {
+      "id": "l1_unique_key",
+      "level": "L1",
+      "title": "订单幂等键冲突",
+      "category": "db",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05396,
+      "tokens": 5065,
+      "note": "Mock 分类（单次 / ReAct / 图） db / db / db"
+    },
+    {
+      "id": "l2_cache_expire",
+      "level": "L2",
+      "title": "集中失效回源",
+      "category": "cache_mq",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05453,
+      "tokens": 5277,
+      "note": "Mock 分类（单次 / ReAct / 图） cache_mq / cache_mq / cache_mq"
+    },
+    {
+      "id": "l2_dns_delay",
+      "level": "L2",
+      "title": "解析器重试",
+      "category": "network_config",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03923,
+      "tokens": 3214,
+      "note": "Mock 分类（单次 / ReAct / 图） network_config / network_config / network_config"
+    },
+    {
+      "id": "l2_gc_pause",
+      "level": "L2",
+      "title": "订单堆回收停顿",
+      "category": "code_jvm",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03832,
+      "tokens": 3100,
+      "note": "Mock 分类（单次 / ReAct / 图） code_jvm / code_jvm / code_jvm"
+    },
+    {
+      "id": "l2_lock_stock",
+      "level": "L2",
+      "title": "库存行争用",
+      "category": "db",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.06038,
+      "tokens": 5300,
+      "note": "Mock 分类（单次 / ReAct / 图） db / db / db"
+    },
+    {
+      "id": "l2_mq_lag",
+      "level": "L2",
+      "title": "消费确认变慢",
+      "category": "cache_mq",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05257,
+      "tokens": 5258,
+      "note": "Mock 分类（单次 / ReAct / 图） cache_mq / cache_mq / cache_mq"
+    },
+    {
+      "id": "l2_pool_wait",
+      "level": "L2",
+      "title": "连接池排队",
+      "category": "db",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05842,
+      "tokens": 5096,
+      "note": "Mock 分类（单次 / ReAct / 图） db / db / db"
+    },
+    {
+      "id": "l2_prefetch",
+      "level": "L2",
+      "title": "队列预取过小",
+      "category": "cache_mq",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.06403,
+      "tokens": 5277,
+      "note": "Mock 分类（单次 / ReAct / 图） cache_mq / cache_mq / cache_mq"
+    },
+    {
+      "id": "l2_redis_hot",
+      "level": "L2",
+      "title": "热点键读延迟",
+      "category": "cache_mq",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.04959,
+      "tokens": 5303,
+      "note": "Mock 分类（单次 / ReAct / 图） cache_mq / cache_mq / cache_mq"
+    },
+    {
+      "id": "l2_route_delay",
+      "level": "L2",
+      "title": "订单跨区绕行",
+      "category": "network_config",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.0525,
+      "tokens": 3205,
+      "note": "Mock 分类（单次 / ReAct / 图） network_config / network_config / network_config"
+    },
+    {
+      "id": "l2_serialize",
+      "level": "L2",
+      "title": "商品序列化开销",
+      "category": "code_jvm",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.04114,
+      "tokens": 3221,
+      "note": "Mock 分类（单次 / ReAct / 图） code_jvm / code_jvm / code_jvm"
+    },
+    {
+      "id": "l2_slow_read",
+      "level": "L2",
+      "title": "商品查询延迟",
+      "category": "db",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05876,
+      "tokens": 5297,
+      "note": "Mock 分类（单次 / ReAct / 图） db / db / db"
+    },
+    {
+      "id": "l2_tls_delay",
+      "level": "L2",
+      "title": "支付握手耗时",
+      "category": "network_config",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.05056,
+      "tokens": 3220,
+      "note": "Mock 分类（单次 / ReAct / 图） network_config / network_config / network_config"
+    },
+    {
+      "id": "l2_worker_pool",
+      "level": "L2",
+      "title": "库存工作线程不足",
+      "category": "code_jvm",
+      "single_llm": true,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 2,
+      "mttr_sec": 0.03822,
+      "tokens": 3222,
+      "note": "Mock 分类（单次 / ReAct / 图） code_jvm / code_jvm / code_jvm"
+    },
+    {
+      "id": "l3_broker_down",
+      "level": "L3",
+      "title": "代理失联致订单重投",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05233,
+      "tokens": 6689,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_cache_db",
+      "level": "L3",
+      "title": "缓存中断引发数据库排队",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.04782,
+      "tokens": 6682,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_cache_mq",
+      "level": "L3",
+      "title": "缓存读超时导致消费降速",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05551,
+      "tokens": 6656,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_catalog_db",
+      "level": "L3",
+      "title": "商品慢查拖垮缓存回填",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.0778,
+      "tokens": 6677,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_db_mq",
+      "level": "L3",
+      "title": "锁等待阻塞消息确认",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05446,
+      "tokens": 6633,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_dns_mq",
+      "level": "L3",
+      "title": "解析异常导致队列积压",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.04961,
+      "tokens": 6667,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_gateway_pool",
+      "level": "L3",
+      "title": "上游连接池阻塞网关",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.06129,
+      "tokens": 6695,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_gc_order",
+      "level": "L3",
+      "title": "回收停顿拖垮网关",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05247,
+      "tokens": 6638,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_order_pause",
+      "level": "L3",
+      "title": "订单暂停触发网关熔断",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05796,
+      "tokens": 6686,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_pay_retry",
+      "level": "L3",
+      "title": "支付超时与重试风暴",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05013,
+      "tokens": 6698,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_stock_cache",
+      "level": "L3",
+      "title": "库存缓存失效与锁竞争",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.04917,
+      "tokens": 6667,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_stock_retry",
+      "level": "L3",
+      "title": "库存重试挤占数据库连接",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05773,
+      "tokens": 6721,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    },
+    {
+      "id": "l3_tls_retry",
+      "level": "L3",
+      "title": "证书重试挤占工作线程",
+      "category": "cascading",
+      "single_llm": false,
+      "naive_react": true,
+      "opsgraph_v1": true,
+      "steps": 3,
+      "mttr_sec": 0.05417,
+      "tokens": 6680,
+      "note": "Mock 分类（单次 / ReAct / 图） unknown / cascading / cascading"
+    }
+  ],
+  "v3_comparison": {
+    "v2": {
+      "name": "OpsGraph V2 (Single-Agent)",
+      "top1_accuracy": 100,
+      "l3_top1_accuracy": 100,
+      "avg_steps": 2.388888888888889,
+      "avg_input_tokens": 2719.8888888888887
+    },
+    "v3": {
+      "name": "OpsGraph V3 (Multi-Agent + Topology + Storm Correlation)",
+      "top1_accuracy": 100,
+      "l3_top1_accuracy": 100,
+      "avg_steps": 2.7222222222222223,
+      "avg_input_tokens": 5280.361111111111
+    },
+    "specialist_dispatch": {
+      "telemetry_agent": 71,
+      "data_infra_agent": 26,
+      "code_fix_agent": 1
+    },
+    "storm": {
+      "scenarios": 14,
+      "raw_alert_count": 168,
+      "incident_group_count": 14,
+      "noise_reduction_ratio": 0.9166666666666666
+    },
+    "cases": [
+      {
+        "id": "l1_order_npe",
+        "level": "L1",
+        "expected": "code_jvm",
+        "v2": {
+          "prediction": "code_jvm",
+          "steps": 2,
+          "elapsed_sec": 0.05216670000299928,
+          "recalled": 0,
+          "input_tokens": 2475,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "code_jvm",
+          "steps": 2,
+          "elapsed_sec": 0.052765000000363216,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "code_fix_agent"
+          ],
+          "input_tokens": 3403,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l2_mysql_slow_lock",
+        "level": "L2",
+        "expected": "db",
+        "v2": {
+          "prediction": "db",
+          "steps": 2,
+          "elapsed_sec": 0.04392830000142567,
+          "recalled": 0,
+          "input_tokens": 2600,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "db",
+          "steps": 3,
+          "elapsed_sec": 0.05697560000044177,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 5892,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l3_mq_cascade_noise",
+        "level": "L3",
+        "expected": "cascading",
+        "v2": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.05305420000149752,
+          "recalled": 0,
+          "input_tokens": 3978,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.05722529999911785,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 7463,
+          "correct": true
+        },
+        "storm": {
+          "raw_alert_count": 12,
+          "incident_group_count": 1,
+          "primary_service": "rabbitmq",
+          "affected_services": [
+            "gateway",
+            "payment",
+            "rabbitmq"
+          ],
+          "noise_reduction_ratio": 0.9166666666666666
+        }
+      },
+      {
+        "id": "l1_cache_down",
+        "level": "L1",
+        "expected": "cache_mq",
+        "v2": {
+          "prediction": "cache_mq",
+          "steps": 2,
+          "elapsed_sec": 0.040692200000194134,
+          "recalled": 0,
+          "input_tokens": 2209,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cache_mq",
+          "steps": 3,
+          "elapsed_sec": 0.05559899999934714,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 5278,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l1_db_refused",
+        "level": "L1",
+        "expected": "db",
+        "v2": {
+          "prediction": "db",
+          "steps": 2,
+          "elapsed_sec": 0.03915289999713423,
+          "recalled": 0,
+          "input_tokens": 2214,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "db",
+          "steps": 3,
+          "elapsed_sec": 0.052881600000546314,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 5287,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l1_dns_failure",
+        "level": "L1",
+        "expected": "network_config",
+        "v2": {
+          "prediction": "network_config",
+          "steps": 2,
+          "elapsed_sec": 0.042898600000626175,
+          "recalled": 0,
+          "input_tokens": 2206,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "network_config",
+          "steps": 2,
+          "elapsed_sec": 0.04347520000010263,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent"
+          ],
+          "input_tokens": 3217,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l1_json_decode",
+        "level": "L1",
+        "expected": "code_jvm",
+        "v2": {
+          "prediction": "code_jvm",
+          "steps": 2,
+          "elapsed_sec": 0.039648900001338916,
+          "recalled": 0,
+          "input_tokens": 2219,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "code_jvm",
+          "steps": 2,
+          "elapsed_sec": 0.04172599999947124,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent"
+          ],
+          "input_tokens": 3227,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l1_mq_offline",
+        "level": "L1",
+        "expected": "cache_mq",
+        "v2": {
+          "prediction": "cache_mq",
+          "steps": 2,
+          "elapsed_sec": 0.03962569999930565,
+          "recalled": 0,
+          "input_tokens": 2196,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cache_mq",
+          "steps": 3,
+          "elapsed_sec": 0.04728420000174083,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 5263,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l1_tls_cert",
+        "level": "L1",
+        "expected": "network_config",
+        "v2": {
+          "prediction": "network_config",
+          "steps": 2,
+          "elapsed_sec": 0.04268370000136201,
+          "recalled": 0,
+          "input_tokens": 2212,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "network_config",
+          "steps": 2,
+          "elapsed_sec": 0.04484190000221133,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent"
+          ],
+          "input_tokens": 3219,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l1_unique_key",
+        "level": "L1",
+        "expected": "db",
+        "v2": {
+          "prediction": "db",
+          "steps": 2,
+          "elapsed_sec": 0.036368500001117354,
+          "recalled": 0,
+          "input_tokens": 2200,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "db",
+          "steps": 3,
+          "elapsed_sec": 0.05395529999805149,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 5065,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l2_cache_expire",
+        "level": "L2",
+        "expected": "cache_mq",
+        "v2": {
+          "prediction": "cache_mq",
+          "steps": 2,
+          "elapsed_sec": 0.04175550000218209,
+          "recalled": 0,
+          "input_tokens": 2201,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cache_mq",
+          "steps": 3,
+          "elapsed_sec": 0.05453190000116592,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 5277,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l2_dns_delay",
+        "level": "L2",
+        "expected": "network_config",
+        "v2": {
+          "prediction": "network_config",
+          "steps": 2,
+          "elapsed_sec": 0.03495420000035665,
+          "recalled": 0,
+          "input_tokens": 2201,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "network_config",
+          "steps": 2,
+          "elapsed_sec": 0.03922939999756636,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent"
+          ],
+          "input_tokens": 3214,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l2_gc_pause",
+        "level": "L2",
+        "expected": "code_jvm",
+        "v2": {
+          "prediction": "code_jvm",
+          "steps": 2,
+          "elapsed_sec": 0.05919660000290605,
+          "recalled": 0,
+          "input_tokens": 2219,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "code_jvm",
+          "steps": 2,
+          "elapsed_sec": 0.03831620000346447,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent"
+          ],
+          "input_tokens": 3100,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l2_lock_stock",
+        "level": "L2",
+        "expected": "db",
+        "v2": {
+          "prediction": "db",
+          "steps": 2,
+          "elapsed_sec": 0.03566950000094948,
+          "recalled": 0,
+          "input_tokens": 2218,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "db",
+          "steps": 3,
+          "elapsed_sec": 0.0603835000001709,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 5300,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l2_mq_lag",
+        "level": "L2",
+        "expected": "cache_mq",
+        "v2": {
+          "prediction": "cache_mq",
+          "steps": 2,
+          "elapsed_sec": 0.03573659999892698,
+          "recalled": 0,
+          "input_tokens": 2191,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cache_mq",
+          "steps": 3,
+          "elapsed_sec": 0.05256990000270889,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 5258,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l2_pool_wait",
+        "level": "L2",
+        "expected": "db",
+        "v2": {
+          "prediction": "db",
+          "steps": 2,
+          "elapsed_sec": 0.03910679999899003,
+          "recalled": 0,
+          "input_tokens": 2215,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "db",
+          "steps": 3,
+          "elapsed_sec": 0.05841620000137482,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 5096,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l2_prefetch",
+        "level": "L2",
+        "expected": "cache_mq",
+        "v2": {
+          "prediction": "cache_mq",
+          "steps": 2,
+          "elapsed_sec": 0.038662399998429464,
+          "recalled": 0,
+          "input_tokens": 2201,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cache_mq",
+          "steps": 3,
+          "elapsed_sec": 0.06402990000060527,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 5277,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l2_redis_hot",
+        "level": "L2",
+        "expected": "cache_mq",
+        "v2": {
+          "prediction": "cache_mq",
+          "steps": 2,
+          "elapsed_sec": 0.04229959999793209,
+          "recalled": 0,
+          "input_tokens": 2219,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cache_mq",
+          "steps": 3,
+          "elapsed_sec": 0.049593600000662263,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 5303,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l2_route_delay",
+        "level": "L2",
+        "expected": "network_config",
+        "v2": {
+          "prediction": "network_config",
+          "steps": 2,
+          "elapsed_sec": 0.03986640000221087,
+          "recalled": 0,
+          "input_tokens": 2191,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "network_config",
+          "steps": 2,
+          "elapsed_sec": 0.052503800001431955,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent"
+          ],
+          "input_tokens": 3205,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l2_serialize",
+        "level": "L2",
+        "expected": "code_jvm",
+        "v2": {
+          "prediction": "code_jvm",
+          "steps": 2,
+          "elapsed_sec": 0.03904590000092867,
+          "recalled": 0,
+          "input_tokens": 2208,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "code_jvm",
+          "steps": 2,
+          "elapsed_sec": 0.041139799999655224,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent"
+          ],
+          "input_tokens": 3221,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l2_slow_read",
+        "level": "L2",
+        "expected": "db",
+        "v2": {
+          "prediction": "db",
+          "steps": 2,
+          "elapsed_sec": 0.038606399997661356,
+          "recalled": 0,
+          "input_tokens": 2216,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "db",
+          "steps": 3,
+          "elapsed_sec": 0.05876449999777833,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 5297,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l2_tls_delay",
+        "level": "L2",
+        "expected": "network_config",
+        "v2": {
+          "prediction": "network_config",
+          "steps": 2,
+          "elapsed_sec": 0.049128899998322595,
+          "recalled": 0,
+          "input_tokens": 2206,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "network_config",
+          "steps": 2,
+          "elapsed_sec": 0.05055809999976191,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent"
+          ],
+          "input_tokens": 3220,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l2_worker_pool",
+        "level": "L2",
+        "expected": "code_jvm",
+        "v2": {
+          "prediction": "code_jvm",
+          "steps": 2,
+          "elapsed_sec": 0.03662579999945592,
+          "recalled": 0,
+          "input_tokens": 2205,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "code_jvm",
+          "steps": 2,
+          "elapsed_sec": 0.03821519999837619,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent"
+          ],
+          "input_tokens": 3222,
+          "correct": true
+        },
+        "storm": null
+      },
+      {
+        "id": "l3_broker_down",
+        "level": "L3",
+        "expected": "cascading",
+        "v2": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.05044339999949443,
+          "recalled": 0,
+          "input_tokens": 3437,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.05233289999887347,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 6689,
+          "correct": true
+        },
+        "storm": {
+          "raw_alert_count": 12,
+          "incident_group_count": 1,
+          "primary_service": "rabbitmq",
+          "affected_services": [
+            "gateway",
+            "rabbitmq"
+          ],
+          "noise_reduction_ratio": 0.9166666666666666
+        }
+      },
+      {
+        "id": "l3_cache_db",
+        "level": "L3",
+        "expected": "cascading",
+        "v2": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.06022790000133682,
+          "recalled": 0,
+          "input_tokens": 3456,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.04782119999799761,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 6682,
+          "correct": true
+        },
+        "storm": {
+          "raw_alert_count": 12,
+          "incident_group_count": 1,
+          "primary_service": "redis",
+          "affected_services": [
+            "gateway",
+            "redis"
+          ],
+          "noise_reduction_ratio": 0.9166666666666666
+        }
+      },
+      {
+        "id": "l3_cache_mq",
+        "level": "L3",
+        "expected": "cascading",
+        "v2": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.05706659999850672,
+          "recalled": 0,
+          "input_tokens": 3435,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.055513999999675434,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 6656,
+          "correct": true
+        },
+        "storm": {
+          "raw_alert_count": 12,
+          "incident_group_count": 1,
+          "primary_service": "redis",
+          "affected_services": [
+            "gateway",
+            "redis"
+          ],
+          "noise_reduction_ratio": 0.9166666666666666
+        }
+      },
+      {
+        "id": "l3_catalog_db",
+        "level": "L3",
+        "expected": "cascading",
+        "v2": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.04979339999772492,
+          "recalled": 0,
+          "input_tokens": 3452,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.07779949999894598,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 6677,
+          "correct": true
+        },
+        "storm": {
+          "raw_alert_count": 12,
+          "incident_group_count": 1,
+          "primary_service": "mysql",
+          "affected_services": [
+            "gateway",
+            "mysql"
+          ],
+          "noise_reduction_ratio": 0.9166666666666666
+        }
+      },
+      {
+        "id": "l3_db_mq",
+        "level": "L3",
+        "expected": "cascading",
+        "v2": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.05159099999946193,
+          "recalled": 0,
+          "input_tokens": 3415,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.05445869999675779,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 6633,
+          "correct": true
+        },
+        "storm": {
+          "raw_alert_count": 12,
+          "incident_group_count": 1,
+          "primary_service": "mysql",
+          "affected_services": [
+            "gateway",
+            "mysql"
+          ],
+          "noise_reduction_ratio": 0.9166666666666666
+        }
+      },
+      {
+        "id": "l3_dns_mq",
+        "level": "L3",
+        "expected": "cascading",
+        "v2": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.0509420999987924,
+          "recalled": 0,
+          "input_tokens": 3426,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.049609900001087226,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 6667,
+          "correct": true
+        },
+        "storm": {
+          "raw_alert_count": 12,
+          "incident_group_count": 1,
+          "primary_service": "payment",
+          "affected_services": [
+            "gateway",
+            "payment"
+          ],
+          "noise_reduction_ratio": 0.9166666666666666
+        }
+      },
+      {
+        "id": "l3_gateway_pool",
+        "level": "L3",
+        "expected": "cascading",
+        "v2": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.050624599996808683,
+          "recalled": 0,
+          "input_tokens": 3467,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.06129220000002533,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 6695,
+          "correct": true
+        },
+        "storm": {
+          "raw_alert_count": 12,
+          "incident_group_count": 1,
+          "primary_service": "order",
+          "affected_services": [
+            "gateway",
+            "order"
+          ],
+          "noise_reduction_ratio": 0.9166666666666666
+        }
+      },
+      {
+        "id": "l3_gc_order",
+        "level": "L3",
+        "expected": "cascading",
+        "v2": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.05634899999859044,
+          "recalled": 0,
+          "input_tokens": 3420,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.05246889999762061,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 6638,
+          "correct": true
+        },
+        "storm": {
+          "raw_alert_count": 12,
+          "incident_group_count": 1,
+          "primary_service": "order",
+          "affected_services": [
+            "gateway",
+            "order"
+          ],
+          "noise_reduction_ratio": 0.9166666666666666
+        }
+      },
+      {
+        "id": "l3_order_pause",
+        "level": "L3",
+        "expected": "cascading",
+        "v2": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.05501639999783947,
+          "recalled": 0,
+          "input_tokens": 3460,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.05795550000038929,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 6686,
+          "correct": true
+        },
+        "storm": {
+          "raw_alert_count": 12,
+          "incident_group_count": 1,
+          "primary_service": "order",
+          "affected_services": [
+            "gateway",
+            "order"
+          ],
+          "noise_reduction_ratio": 0.9166666666666666
+        }
+      },
+      {
+        "id": "l3_pay_retry",
+        "level": "L3",
+        "expected": "cascading",
+        "v2": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.05186459999822546,
+          "recalled": 0,
+          "input_tokens": 3452,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.05013129999861121,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 6698,
+          "correct": true
+        },
+        "storm": {
+          "raw_alert_count": 12,
+          "incident_group_count": 1,
+          "primary_service": "payment",
+          "affected_services": [
+            "gateway",
+            "payment"
+          ],
+          "noise_reduction_ratio": 0.9166666666666666
+        }
+      },
+      {
+        "id": "l3_stock_cache",
+        "level": "L3",
+        "expected": "cascading",
+        "v2": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.054132299999764655,
+          "recalled": 0,
+          "input_tokens": 3407,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.04917079999722773,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 6667,
+          "correct": true
+        },
+        "storm": {
+          "raw_alert_count": 12,
+          "incident_group_count": 1,
+          "primary_service": "inventory",
+          "affected_services": [
+            "gateway",
+            "inventory"
+          ],
+          "noise_reduction_ratio": 0.9166666666666666
+        }
+      },
+      {
+        "id": "l3_stock_retry",
+        "level": "L3",
+        "expected": "cascading",
+        "v2": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.05321200000253157,
+          "recalled": 0,
+          "input_tokens": 3452,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.0577307000021392,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 6721,
+          "correct": true
+        },
+        "storm": {
+          "raw_alert_count": 12,
+          "incident_group_count": 1,
+          "primary_service": "inventory",
+          "affected_services": [
+            "gateway",
+            "inventory"
+          ],
+          "noise_reduction_ratio": 0.9166666666666666
+        }
+      },
+      {
+        "id": "l3_tls_retry",
+        "level": "L3",
+        "expected": "cascading",
+        "v2": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.06056159999934607,
+          "recalled": 0,
+          "input_tokens": 3437,
+          "correct": true
+        },
+        "v3": {
+          "prediction": "cascading",
+          "steps": 3,
+          "elapsed_sec": 0.054170600000361446,
+          "recalled": 0,
+          "dispatches": [
+            "telemetry_agent",
+            "telemetry_agent",
+            "data_infra_agent"
+          ],
+          "input_tokens": 6680,
+          "correct": true
+        },
+        "storm": {
+          "raw_alert_count": 12,
+          "incident_group_count": 1,
+          "primary_service": "payment",
+          "affected_services": [
+            "gateway",
+            "payment"
+          ],
+          "noise_reduction_ratio": 0.9166666666666666
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+id: l1_tls_cert
+level: L1
+title: 网关证书校验错误
+category: network_config
+target_service: gateway
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: tls_cert
+expected_root_cause_category: network_config
+expected_keywords:
+- SSLHandshake
+signal: SSLHandshake certificate

@@ -1,0 +1,12 @@
+id: l3_order_pause
+level: L3
+title: 订单暂停触发网关熔断
+category: cascading
+target_service: order
+injection_spec:
+  action: pause
+  duration_sec: 5
+expected_root_cause_category: cascading
+expected_keywords:
+- breaker
+signal: upstream unavailable breaker open

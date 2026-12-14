@@ -1,0 +1,13 @@
+id: l2_mq_lag
+level: L2
+title: 消费确认变慢
+category: cache_mq
+target_service: payment
+injection_spec:
+  action: delay
+  duration_sec: 5
+  delay_ms: 430
+expected_root_cause_category: cache_mq
+expected_keywords:
+- AMQP
+signal: AMQP ack lag

@@ -1,0 +1,13 @@
+id: l3_stock_cache
+level: L3
+title: 库存缓存失效与锁竞争
+category: cascading
+target_service: inventory
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: stock_cache
+expected_root_cause_category: cascading
+expected_keywords:
+- cache miss
+signal: cache miss row lock

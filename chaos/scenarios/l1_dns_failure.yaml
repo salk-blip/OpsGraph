@@ -1,0 +1,13 @@
+id: l1_dns_failure
+level: L1
+title: 库存域名解析失败
+category: network_config
+target_service: inventory
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: dns_failure
+expected_root_cause_category: network_config
+expected_keywords:
+- UnknownHost
+signal: UnknownHost inventory

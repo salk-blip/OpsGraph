@@ -1,0 +1,13 @@
+id: l3_pay_retry
+level: L3
+title: 支付超时与重试风暴
+category: cascading
+target_service: payment
+injection_spec:
+  action: delay
+  duration_sec: 5
+  delay_ms: 550
+expected_root_cause_category: cascading
+expected_keywords:
+- retry
+signal: payment retry worker queue full

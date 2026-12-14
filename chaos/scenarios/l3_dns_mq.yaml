@@ -1,0 +1,13 @@
+id: l3_dns_mq
+level: L3
+title: 解析异常导致队列积压
+category: cascading
+target_service: payment
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: dns_mq
+expected_root_cause_category: cascading
+expected_keywords:
+- DNS
+signal: DNS timeout AMQP backlog

@@ -1,0 +1,13 @@
+id: l3_mq_cascade_noise
+level: L3
+title: 消息堆积引发回调池耗尽
+category: cascading
+target_service: payment
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: mq_cascade_noise
+expected_root_cause_category: cascading
+expected_keywords:
+- RabbitMQ
+signal: RabbitMQ backlog callback pool exhausted

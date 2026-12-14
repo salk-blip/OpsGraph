@@ -1,0 +1,13 @@
+id: l2_pool_wait
+level: L2
+title: 连接池排队
+category: db
+target_service: order
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: pool_wait
+expected_root_cause_category: db
+expected_keywords:
+- HikariPool
+signal: HikariPool pending=18

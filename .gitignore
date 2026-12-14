@@ -1,0 +1,25 @@
+
+.env
+.env.*
+!.env.example
+
+# Local runtime, diagnostic data and generated outputs
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.sqlite*
+*.db
+artifacts/
+*.log
+node_modules/
+dist/
+*.tsbuildinfo
+chaos/eval_report.*
+chaos/badcases.md
+chaos/blind_*/
+*.pem
+*.key
+.idea/
+.vscode/
+.DS_Store

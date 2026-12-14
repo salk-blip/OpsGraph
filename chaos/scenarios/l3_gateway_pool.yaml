@@ -1,0 +1,13 @@
+id: l3_gateway_pool
+level: L3
+title: 上游连接池阻塞网关
+category: cascading
+target_service: order
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: gateway_pool
+expected_root_cause_category: cascading
+expected_keywords:
+- HikariPool
+signal: HikariPool saturation proxy timeout

@@ -1,0 +1,13 @@
+id: l2_worker_pool
+level: L2
+title: 库存工作线程不足
+category: code_jvm
+target_service: inventory
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: worker_pool
+expected_root_cause_category: code_jvm
+expected_keywords:
+- worker queue
+signal: worker queue full

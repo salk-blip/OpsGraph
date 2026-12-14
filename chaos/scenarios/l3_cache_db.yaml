@@ -1,0 +1,12 @@
+id: l3_cache_db
+level: L3
+title: 缓存中断引发数据库排队
+category: cascading
+target_service: redis
+injection_spec:
+  action: pause
+  duration_sec: 5
+expected_root_cause_category: cascading
+expected_keywords:
+- Redis
+signal: Redis offline HikariPool pending

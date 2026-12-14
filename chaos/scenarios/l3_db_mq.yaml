@@ -1,0 +1,13 @@
+id: l3_db_mq
+level: L3
+title: 锁等待阻塞消息确认
+category: cascading
+target_service: mysql
+injection_spec:
+  action: lock
+  duration_sec: 5
+  row_id: 25
+expected_root_cause_category: cascading
+expected_keywords:
+- row lock
+signal: row lock AMQP backlog

@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #FAF7F0;
+    background-image: radial-gradient(#D8D2C5 1.15px, transparent 1.15px);
+    background-size: 20px 20px;
+    color: #1E2433;
+  }
+}
+
+@layer components {
+  .cartoon-card {
+    @apply bg-white border-2 border-ink rounded-2xl shadow-tactile;
+  }
+
+  .cartoon-card-sm {
+    @apply bg-white border-2 border-ink rounded-xl shadow-tactile-sm;
+  }
+
+  .cartoon-btn {
+    @apply inline-flex items-center justify-center gap-1.5 font-semibold border-2 border-ink rounded-xl shadow-tactile-sm transition-all duration-150 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .hazard-stripe {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #FEF3C7,
+      #FEF3C7 10px,
+      #FDE68A 10px,
+      #FDE68A 20px
+    );
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* React Flow polish */
+.react-flow__attribution {
+  display: none !important;
+}

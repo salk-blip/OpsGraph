@@ -1,0 +1,12 @@
+id: l1_mq_offline
+level: L1
+title: 发布消息时通道关闭
+category: cache_mq
+target_service: rabbitmq
+injection_spec:
+  action: pause
+  duration_sec: 5
+expected_root_cause_category: cache_mq
+expected_keywords:
+- AMQP
+signal: AMQP channel closed

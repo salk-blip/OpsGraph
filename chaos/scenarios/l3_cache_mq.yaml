@@ -1,0 +1,13 @@
+id: l3_cache_mq
+level: L3
+title: 缓存读超时导致消费降速
+category: cascading
+target_service: redis
+injection_spec:
+  action: delay
+  duration_sec: 5
+  delay_ms: 630
+expected_root_cause_category: cascading
+expected_keywords:
+- Redis
+signal: Redis timeout consumer lag

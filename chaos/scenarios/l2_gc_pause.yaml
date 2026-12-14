@@ -1,0 +1,13 @@
+id: l2_gc_pause
+level: L2
+title: 订单堆回收停顿
+category: code_jvm
+target_service: order
+injection_spec:
+  action: config
+  duration_sec: 5
+  profile: gc_pause
+expected_root_cause_category: code_jvm
+expected_keywords:
+- GC pause
+signal: GC pause duration=620ms
