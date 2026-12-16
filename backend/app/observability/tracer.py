@@ -45,8 +45,11 @@ def span(kind, name, **fields):
 def traced_tool(fn):
     @wraps(fn)
     def run(*args, **kwargs):
-        with span("tool_call", fn.__name__):
-            return fn(*args, **kwargs)
+        with span("tool_call", fn.__name__) as fields:
+            result = fn(*args, **kwargs)
+            if not result or (fn.__name__ == "fetch_container_logs" and not result.get("line_count")):
+                fields["status"] = "empty"
+            return result
     return run
 
 

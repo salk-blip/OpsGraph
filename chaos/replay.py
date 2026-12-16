@@ -2,7 +2,20 @@
 import json
 import re
 
+from fixture_builder import FIXTURES, enrich
+from app.mcp_server.client import MCPClient
 from app.llm.router import COUNT_CODE, Router
+
+
+def replay_client(settings, case):
+    # The production API retains its three-scenario allowlist.
+    if (FIXTURES / f"{case.id}.json").is_file():
+        client = MCPClient(settings.model_copy(update={"mock_scenario": case.id}))
+        enrich(client.fixture)
+        return client
+    client = MCPClient(settings)
+    prepare(client, case)
+    return client
 
 
 def prepare(client, case):
@@ -38,9 +51,9 @@ def diagnose(text):
     patterns = [
         ("cascading", r"callback.await|pool exhausted|offline HikariPool|AMQP backlog|retry worker|"
                       r"miss row lock|proxy timeout|producer retry|refill stalled|consumer lag|"
-                      r"retry pool|breaker open"),
-        ("db", r"SQLSTATE|DuplicateKey|row lock|slow query|HikariPool|mysql SELECT"),
-        ("cache_mq", r"Redis|AMQP|cache miss|prefetch|RabbitMQ"),
+                      r"retry pool|breaker open|timeout.*retry queue|lock wait.*AMQP"),
+        ("db", r"SQLSTATE|hikaricp_connections_pending|mysql_rows_examined|DuplicateKey|row lock|slow query|HikariPool|mysql SELECT"),
+        ("cache_mq", r"Redis|rabbitmq_messages_ready|AMQP|cache miss|prefetch|RabbitMQ"),
         ("network_config", r"UnknownHost|SSLHandshake|DNS lookup|TLS handshake|route detour"),
         ("code_jvm", r"NullPointerException|JsonMappingException|GC pause|worker queue|serializer CPU"),
     ]
@@ -57,7 +70,7 @@ class ReplayRouter(Router):
     def script(self, task, data):
         if task == "extract":
             lines = data["preview"].splitlines()
-            lines.sort(key=lambda line: not re.search(r"ERROR|Exception|timeout|slow query", line, re.I))
+            lines.sort(key=lambda line: not re.search(r"ERROR|WARN|Exception|timeout|slow query", line, re.I))
             return {"summary": "\n".join(lines)[:600], "key_metrics": data["metrics"]}
         board = data["evidence"]
         text = " ".join(e["summary"] for e in board)
@@ -119,7 +132,15 @@ class ReplayRouter(Router):
         relevant = [e for e in board if diagnose(e["summary"]) == category]
         # Credit only observations that substantiate this classification.
         evidence = relevant or board
-        return dict(status="confirmed" if category != "unknown" else "partial_degraded",
+        roots = data.get("topology", {}).get("suspect_roots", [])
+        domain = category if category != "cascading" else "unknown"
+        return dict(root_cause_domain=domain,
+                    impact_type="cascading" if category == "cascading" else "isolated",
+                    root_service=roots[0] if roots else data["service"],
+                    failure_mechanism=evidence[0]["summary"][:120],
+                    evidence_claims=[dict(claim=e["summary"][:180], supporting_evidence=[e["id"]])
+                                     for e in evidence if e["summary"].strip()],
+                    status="confirmed" if category != "unknown" else "partial_degraded",
                     root_cause_category=category, root_cause_summary=evidence[0]["summary"][:180],
                     remediation=dict(title="Review runbook", command_or_runbook="Simulated recovery",
                                      risk_level="low", impact_scope=data["service"], rollback_plan="Reset fixture"),

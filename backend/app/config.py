@@ -29,13 +29,16 @@ class Settings(BaseSettings):
 
     llm_base_url: HttpUrl = HttpUrl("https://api.openai.com/v1")
     llm_api_key: SecretStr = SecretStr("")
+    llm_enable_thinking: bool | None = None
     checkpoint_db: str = "opsgraph.sqlite"
     memory_db: Path = Path("opsgraph_memory.sqlite")
     post_fix_wait_seconds: int = Field(default=30, ge=0)
     max_reverify_reentries: int = Field(default=1, ge=0)
+    memory_min_confidence: float = Field(default=0.65, ge=0, le=1)
+    memory_min_trust: float = Field(default=0.4, ge=0, le=1)
     memory_min_score: float = Field(default=0.45, ge=0, le=1)
 
-    graph_mode: Literal["single", "multi_agent"] = "single"
+    graph_mode: Literal["single", "multi_agent", "adaptive"] = "single"
     correlation_window_seconds: PositiveInt = 60
     correlation_db: Path = Path("opsgraph_correlation.sqlite")
 

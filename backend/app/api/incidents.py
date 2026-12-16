@@ -18,7 +18,7 @@ Scenario = Literal["l1_order_npe", "l2_mysql_slow_lock", "l3_mq_cascade_noise"]
 
 
 class Analyze(AlertPayload):
-    graph_mode: Literal["single", "multi_agent"] | None = None
+    graph_mode: Literal["single", "multi_agent", "adaptive"] | None = None
     correlated_alerts: list[AlertPayload] = Field(default_factory=list)
     thread_id: str | None = Field(None, pattern=r"^[a-zA-Z0-9_-]{1,100}$")
     scenario_id: Scenario | None = None

@@ -52,6 +52,7 @@ class EvalBenchmarkReport(Contract):
     groups: list[EvalGroupResult] = Field(min_length=3, max_length=3)
     by_level: list[LevelResult]
     cases: list[EvalCaseRow]
+    matrix_comparison: dict | None = None
     v3_comparison: dict | None = None
     memory_comparison: dict | None = None
     llm_replay: dict | None = None

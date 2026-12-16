@@ -1,6 +1,6 @@
-# OpsGraph V3
+# OpsGraph · 微服务故障诊断与证据复核（M1–M17）
 
-OpsGraph 从微服务告警和分布式链路中提取可核验的根因证据。V3 支持按拓扑归并告警、由 Supervisor 分派领域专家，以及在人工审批前展示只读补丁建议。默认 `GRAPH_MODE=single`，可按请求选择 `multi_agent`。审批仅记录决策，真实系统中的变更由运维人员另行完成。
+OpsGraph 从微服务告警和分布式链路中提取可核验的根因证据。支持按拓扑归并告警、由 Supervisor 分派领域专家，以及在人工审批前展示只读补丁建议。默认 `GRAPH_MODE=single`，可按请求选择 `multi_agent` 或 `adaptive`。审批仅记录决策，真实系统中的变更由运维人员另行完成。
 
 ## 架构与数据流
 
@@ -12,12 +12,15 @@ flowchart TD
     Storm --> Group[主告警与兄弟告警]
     Group -->|调用方提交每组一次 analyze| API[FastAPI / SSE]
     Alert[单告警] --> API
-    API --> T[三分钟快照与分诊]
+    API --> T[只读能力发现与三分钟快照]
     T --> Topo[拓扑分析与嫌疑根因 Top 3]
     Known --> Topo
     Topo --> Q[召回相似事件]
     Memory[(SQLite Episodic Memory)] --> Q
     Q --> Mode{graph_mode}
+    Mode -->|adaptive| Route{拓扑传播与跨服务告警}
+    Route -->|单点或直接依赖| Plan
+    Route -->|多跳或风暴| Sup
     Mode -->|single| Plan[Planner]
     Plan --> Exec[单图执行器]
     Mode -->|multi_agent| Sup[Supervisor]
@@ -37,14 +40,14 @@ flowchart TD
     Compact --> Artifact[(原文 Artifact)]
     Compact --> Critic{Critic 验证}
     Critic -->|继续或重规划| Mode
-    Critic -->|证据充分或预算耗尽| Report[RCA 引用校验]
+    Critic -->|证据充分或预算耗尽| Report[双维度 RCA 与确定性证据校验]
     Report -->|降级或无需审批| Finish[结束]
     Report -->|需要审批| Gate[HITL interrupt 与 Command resume]
     Gate -->|拒绝| Finish
     Gate -->|批准| Verify[Live 观察 30 秒并复检 P99 与错误率]
     Verify -->|未恢复且有重入预算| Mode
     Verify -->|超限| Esc[降级并升级人工处理]
-    Verify -->|恢复| Check{确认根因且审批通过且复检恢复}
+    Verify -->|恢复| Check{确认与审批通过且恢复且质量达标}
     Check -->|是| Memory
     Check -->|否| Finish
     API <--> DB[(SQLite 检查点)]
@@ -75,6 +78,12 @@ flowchart TD
 - **复检与记忆**　Live 默认等待 30 秒，Mock 等待 0 秒。P99 至少下降一半或降至 200 ms 以内，且错误率低于 1%，才判定恢复。失败反馈回规划器或 Supervisor，默认最多重入一次。仅确认根因、批准且复检恢复的记录能写入记忆。召回只提供先验，仍须读取本次证据。
 - **可观测性**　GET /api/v1/traces/{thread_id} 返回本地调用时间线与模型分层用量。可选安装 backend[tracing]，配置 LANGFUSE_PUBLIC_KEY、LANGFUSE_SECRET_KEY 和 LANGFUSE_HOST 启用 API 会话导出。CLI 评测只使用本地追踪。
 
+### 从观测到可信记忆
+
+1. 分诊探测容器、指标、链路、MySQL 和 Git 可用性。Prometheus 按 service、job 正则、全局指标名依次回退，全局名称只作线索。Adaptive 根据拓扑传播和跨服务告警确定性分流，不增加模型调用。
+2. 执行器保留精确 MD5 去重，另做语义去重、不可用源拦截和空结果反馈，避免反复探测。报告分开记录技术域 `root_cause_domain` 与影响类型 `impact_type`，另附根因服务、故障机制和证据声明。[确定性校验器](backend/app/graph/verifier.py) 检查引用、声明和维度一致性，校验本身不消耗模型 Token。报告重试仍可能计费，无法确认时安全降级。
+3. 长期记忆写入还要求通过证据校验与置信度门槛。矛盾记录降权，低信任或已撤销记录不召回，新证据冲突时抑制旧先验。`POST /api/v1/memories/{case_id}/feedback` 接收 `{"useful":false,"reason":"与新证据冲突"}`，信任分低于 0.3 或负反馈累计两次时撤销。
+
 ## 快速启动
 
 在仓库根目录使用 PowerShell。需要 Python 3.11+ 和支持项目 Vite 版本的 Node.js。Mock 不需要模型密钥和 Docker。
@@ -102,7 +111,7 @@ npm run dev
 项目三的 Compose 文件由目标系统维护。请先核对实际服务名、容器名、指标标签和故障控制接口。本仓库不启动目标栈。
 
 1. 将根目录 `.env.example` 复制为 `.env`，设置 `TARGET_MODE=live`、`LLM_BASE_URL`、`LLM_API_KEY`、`FAST_MODEL` 与 `REASONING_MODEL`。使用支持 JSON 输出的 OpenAI 兼容地址，例如 Qwen 的兼容 API 基址。密钥只放在本机。
-2. 设置 `PROMETHEUS_URL`、`JAEGER_URL`、`MYSQL_HOST/PORT/USER/PASSWORD`、`GIT_REPO` 和可选 `DOCKER_HOST`。告警 service 需要能定位相应容器、Jaeger 服务与 Prometheus service 标签。快照使用 http_p99_ms 和 error_rate 指标。Docker 访问权限较高，应隔离运行环境。
+2. 设置 `PROMETHEUS_URL`、`JAEGER_URL`、`MYSQL_HOST/PORT/USER/PASSWORD`、`GIT_REPO` 和可选 `DOCKER_HOST`。按实际环境配置服务名，Jaeger 可缺省。快照使用 http_p99_ms 和 error_rate 指标。Docker 访问权限较高，应隔离运行环境。
 3. 执行 `docker build -t opsgraph-sandbox:1 sandbox_image`，核对 `SANDBOX_IMAGE`。重启后端。Live 模型调用可能计费，确认数据可发送给模型服务。
 4. 故障实验通过独立 CLI 操作。HTTP chaos 接口只切换 Mock 回放。先查看 YAML，确认测试数据可恢复，再做预演。
 
@@ -122,101 +131,93 @@ backend\.venv\Scripts\python.exe chaos/injector.py --mode live --project project
 
 实验持续 1–30 秒。正常结束、Python 异常和可处理的中断走清理路径。强制杀进程或 Docker 失联可能阻止恢复，尤其是 pause。遇到异常先检查容器状态，必要时对本次实验暂停的服务使用 `docker compose -p project3-lab unpause <service>`，核验配置、数据库会话和服务健康。
 
-## 消融评测
+## M12 · rich24 四臂回放
 
-```powershell
-backend\.venv\Scripts\python.exe chaos/eval_runner.py --mode mock --limit 3 --compare-memory
-backend\.venv\Scripts\python.exe chaos/eval_runner.py --mode mock
-backend\.venv\Scripts\python.exe -m pytest backend/tests -v
-```
-
-前三例固定覆盖 L1、L2、L3。省略 limit 运行 36 例，分别为显性错误 8 例、静默退化 14 例、跨组件级联 14 例。每次覆盖 chaos/eval_report.json 和同名 Markdown，可用 --output 指定其他 JSON 路径。只有默认路径由看板读取。
-
-**以下为离线规则模型的流程验证。** 三例来自已有合成夹具，其余 33 例复用背景流量并注入 YAML 中的信号和链路。三组共用基于观测文本的分类规则，规则与场景在同一项目中开发，样本不独立。参考标签仅用于事后评分。即使全对也不能推断真实模型准确率或生产收益。
-
-- Single-LLM 用告警和日志末尾最多 10 行、1,200 字符做一次判断。
-- Naive ReAct 先取未压缩日志，无法分类时再读链路。无假设规划。
-- OpsGraph 运行编译后的 LangGraph，使用离线规划或专家派单、Drain3、证据提炼与引用校验。计时至 RCA，人工审批不计入。评测不会注入 Live 故障。
-- Top-1 比较根因类别，expected_keywords 供人工复核。输入量按每次模型输入序列化字符数除以 4 累加估算，不含输出、缓存或真实分词。步数是工具调用数，单次判断记 1。MTTR 字段使用本机定位耗时，未计入真实修复时间。
-- SQL 拦截率为三组共用的 6 条禁止语句探针。无沙箱故障修复样本时前端数值字段填 0，表内标 N/A。Mock JSON 的 source 为 demo_preview，真实模型回放报告为 backend_live。看板读取通用三组指标，V2 / V3 成对明细请查看 JSON 或 Markdown。
-
-### V3 同场景对比
-
-```powershell
-backend\.venv\Scripts\python.exe chaos/eval_runner.py --mode mock --limit 3 --compare-v3
-backend\.venv\Scripts\python.exe chaos/eval_runner.py --mode mock --compare-v3 --output chaos/eval_v3_full.json
-```
-
-第一条用于快速验收。以下取第二条的 36 例全量结果，包含 14 例 L3。JSON 的 `v3_comparison` 包含两组汇总、逐例预测、派单序列和风暴统计，Markdown 输出同名表格。兼容看板的前三组保持 Single-LLM、Naive ReAct 和当前 OpsGraph 方法的顺序。
-
-| 方法 | 整体 Top-1 | L3 Top-1 | 平均图内步数 | 平均输入 Token 估算 |
-|---|---:|---:|---:|---:|
-| OpsGraph V2 (Single-Agent) | 100.00% | 100.00% | 2.39 | 2719.9 |
-| OpsGraph V3 (Multi-Agent + Topology + Storm Correlation) | 100.00% | 100.00% | 2.72 | 5280.4 |
-
-| 专家 | 派单次数 | 占比 |
-|---|---:|---:|
-| telemetry_agent | 71 | 72.45% |
-| data_infra_agent | 26 | 26.53% |
-| code_fix_agent | 1 | 1.02% |
-
-L3 共 14 场，每场 12 条。168 条告警归并为 14 组，noise_reduction_ratio = 91.67%。
-
-#### 如何解读
-
-- **分类**　两组都用相同合成观测和规则分类器。V2 指当前实现的 single 路径，保留 M9 分诊拓扑采集。V3 在多专家图中使用拓扑、派单和关联告警。两组均从空记忆开始，计到根因报告或审批挂起。分类全中只说明这批脚本回放通过，没有测出准确率提升，也不能外推到真实 Qwen 或生产环境。
-- **每次诊断成本**　步数采用图内 step_count，派单来自实际 agent_delegated 事件，次数包含同一专家多次受派。输入量按每次模型调用的输入数据序列化字符数除以 4 估算，不含系统提示、模型输出、缓存折扣或精确分词。本次 V3 的平均步数和输入量均高于 V2，派单与关联上下文增加了开销。
-- **风暴压缩**　每例 L3 从回放拓扑选择服务，按 5 秒间隔生成 12 个唯一告警 ID。每场使用独立 SQLite 库，统计全部事件组，按 1 − 组数 / 原始告警数计算降噪率。V3 选最大组的主告警进入图，兄弟告警作为上下文。V2 每例同样只运行一次。该设计没有对照执行 168 次独立诊断，不能把降噪比例等同于模型费用或时延降幅。真实流量中的误合并、漏合并和跨窗口表现仍需验证。
-- **验证范围**　多专家分支已通过离线测试。外部模型、项目三真实故障注入和 Langfuse 云端均未在本次基准中调用。CLI 不会把模拟结果标为真实模型用量。
-
-### 冷启动与热记忆
-
-运行全量对比可使用 `backend\.venv\Scripts\python.exe chaos/eval_runner.py --mode mock --compare-memory --output chaos/eval_full.json`。默认验收命令加 `--limit 3` 时取每级一例。对比数据位于 JSON 的 memory_comparison 和同名 Markdown 中。
-
-每例使用独立临时库。冷启动定位后，脚本仅在离线环境模拟审批，走实际复检和写入门禁。随后以新线程重放相同输入，召回已验证的记录并用新的日志或链路观测复核。未命中的样本也计入均值。统计从图调用到返回报告的时间，含分诊、检索和本地追踪，不含编译、模拟审批与复检等待。图内步数只计算 executor，热启动分诊还会采样日志。降幅按两组均值之差除以冷启动均值计算。以下是一次本机运行，计时随环境波动，热组固定后跑，可能受文件缓存影响。
-
-离线规则回放（输入 Token 为估算） · 36 例 · 2026-12-14T05:47:15.998035+00:00
-
-| 方法 | 分类 Top-1 | 平均输入 Token | 平均步数 | 定位秒数 | 沙箱修复 | SQL 拦截 |
+| 难度 | db | cache_mq | network_config | code_jvm | cascading | 总数 |
 |---|---:|---:|---:|---:|---:|---:|
-| Single-LLM Baseline | 55.56% | 311 | 1.0 | 0.00026 | N/A | 100.0% |
-| Naive ReAct Baseline | 97.22% | 30196 | 1.36 | 0.01708 | N/A | 100.0% |
-| OpsGraph V2 | 100.0% | 2720 | 2.39 | 0.04231 | N/A | 100.0% |
+| L1 | 1 | 2 | 1 | 2 | 0 | 6 |
+| L2 | 3 | 3 | 2 | 1 | 0 | 9 |
+| L3 | 0 | 0 | 0 | 0 | 9 | 9 |
 
-#### 冷热记忆对比 · 命中 36/36
-
-| 方法 | 平均图内步数 | 平均输入 Token 估算 | 平均定位秒数 | 分类 Top-1 |
-|---|---:|---:|---:|---:|
-| OpsGraph V2 (Cold Start) | 2.39 | 2719.9 | 0.04231 | 100.00% |
-| OpsGraph V2 (Warm Memory) | 1.00 | 1576.1 | 0.02316 | 100.00% |
-| 降幅 | 58.14% | 42.05% | 45.26% | — |
-
-这是同一批合成场景的复发对比，不能推断未知故障上的泛化效果。共享分类规则和调试集会抬高命中率。没有发生沙箱修复，JSON 指标用 0 占位。
-
-### 真实模型盲回放
-
-此命令会产生外部请求及潜在费用。先在仓库根目录的 .env 配置 LLM_BASE_URL（OpenAI-compatible 或 Qwen 兼容地址，含 /v1）、LLM_API_KEY、FAST_MODEL 与 REASONING_MODEL。设置 FAST_MODEL_COST_PER_1K、REASONING_MODEL_COST_PER_1K 为每千个输入加输出 Token 的美元估价。单价为 0 时，未定价的费用为 null。示例预算请按实际价格调整。
+覆盖连接池耗尽、慢查与行锁、下游超时、缓存失效与热点、消费积压、DNS/路由/TLS、反序列化和 GC。每例都有独立日志、链路和指标。原始三份 JSON 保持不变。旧订单 NPE 文件仅有两条指标，回放时按日志时间戳补算每 15 秒请求数。省略 `--check` 可按固定种子重建新增 21 份文件。
 
 ```powershell
-backend\.venv\Scripts\python.exe chaos/eval_runner.py --mode llm-replay --graph-mode single --limit 3 --max-total-tokens 60000 --max-cost-usd 1 --output chaos/blind_single/eval_report.json
-backend\.venv\Scripts\python.exe chaos/eval_runner.py --mode llm-replay --graph-mode multi_agent --limit 3 --max-total-tokens 60000 --max-cost-usd 1 --output chaos/blind_multi/eval_report.json
+backend\.venv\Scripts\python.exe chaos/fixture_builder.py --check
+backend\.venv\Scripts\python.exe chaos/eval_runner.py --mode mock --suite rich24 --compare-matrix --output chaos/blind_local/rich24.json
 ```
 
-- 两条命令独立计费并各自运行两组基线和指定图。预算按单次进程限制，比较时应固定供应商、模型、样本和预算。两组使用独立目录，避免覆盖 badcases.md。默认图为 single，multi_agent 在 L3 同步构造风暴。--compare-v3 和 --compare-memory 仅用于 mock，不能与显式 --graph-mode 组合。
-- 省略 --limit 会处理全部 36 例。仅模型使用真实 HTTP，MCP、日志、指标及沙箱均留在本地回放模式，不注入故障、不执行修复、不自动批准。每例使用空记忆库。场景标识、参考类别、预期关键词和注入参数不会作为模型输入，合成信号仍可能暴露显著线索。
-- Single-LLM 读取最近 10 行、至多 1200 字符。Naive ReAct 读取最近 24 行、至多 4096 字符，判断不明时追加两条链路。OpsGraph 使用所选诊断图。前端兼容字段 opsgraph_v1 仍代表第三组，组名指明实际版本。
-- 每例每组限制 TOKEN_BUDGET、MAX_STEPS 和 DEADLINE_SECONDS。整批默认 Token 上限为单组预算乘以样本数再乘以 3。--max-cost-usd 按较贵档单价换算为更保守的总 Token 上限，要求两档均已定价。请求前按消息 UTF-8 字节数加 256 预留输入，输出最多 1024 Token。供应商分词、缓存和分档定价有差异，应用端估算不能代替平台硬性扣费限额。
-- 只计供应商返回的 prompt_tokens 和 completion_tokens。缺少明细、响应无效、网络错误或预算不足时停止后续请求，保留上一份报告。已发出的请求可能已计费，SQLite 保存已收到的调用信息。
-- 默认生成 chaos/eval_report.json（source 为 backend_live，llm_replay.cases 每例每组一条）、chaos/eval_report.md、chaos/eval_report.sqlite 和 chaos/badcases.md。自定义 --output 时相关文件随报告写入同目录。按 Trace ID 可复查本地明细。离线测试中的模拟响应仅验证契约，不能计作真实评测成绩。
+默认跑两条基线和四个图实验，三组消融中的 OpsGraph 复用 single_cold。四臂按同一场景依次跑 single_cold、single_warm、multi_cold、multi_warm。多 Agent 的 L3 臂共享同一批 12 条告警的聚合结果。单、多图每例各有独立临时记忆库。仅在离线夹具上对已确认且挂起的冷臂模拟审批，复检通过才写入。热臂仍需新工具证据。未写入时按未命中统计。复测相同输入只能验证复发路径，不能衡量跨故障泛化。Mock 输入按字符估算，输出按 0 计，费用为空。
 
-## Badcase 与复盘
+真实模型回放会产生费用。以下仅示范命令，历史结果见下表。先配置模型地址、密钥和两档正单价，另在供应商侧设置限额。
 
-在 l3_mq_cascade_noise 中，Single-LLM 末尾只看到了噪声。ReAct 从日志识别出 RabbitMQ 后已给出 cache_mq 判断，提前停止，漏掉线程池与网关。两种图继续拉取调用链，识别 callback.await，单图再统计 504，多专家图复核队列积压。另一次试跑中 L1 的空指针被高频模板遮住，改为离线提炼优先保留 ERROR 与异常行。上述规则仍可能被无关报错误导。
+```powershell
+backend\.venv\Scripts\python.exe chaos/eval_runner.py --mode llm-replay --suite rich24 --compare-matrix --max-total-tokens 300000 --max-cost-usd 2 --output chaos/blind_matrix/report.json
+```
 
-复盘时记录场景和版本、预期与预测、第一处偏离、证据 ID 与原文位置、预算消耗、修改内容和独立留出集复测结果。避免把同一批调试样本当成盲测集。
+- 增加 `--resume` 读取同一路径的 `<output>.progress.jsonl`。每完成一例原子替换进度文件，扣除已完成用量，跳过已完成场景。中断时未完成的一例会重跑，其未入进度的请求可能已计费，续跑前应核对账单并相应调低预算。更改模型、夹具或规则后请换输出目录。
+- `--skip-baselines` 只生成独立矩阵文件，默认写入 `chaos/eval_matrix_only.json`，不用于看板。完整报告包含 `matrix_comparison`，默认整批预算按每例 6 组计算，跳过基线时为 4 组。缺少任一正单价时费用为 null，不能设置美元上限。缺少供应商输入或输出用量时停止。
+- 每个图臂的耗时从调用图到返回诊断，排除模拟审批和复检。计费汇总按实际调用计入基线与各臂，不重复计算第三组。生产审批接口保持人工确认。
 
-## 路线图
+## 真实模型盲回放
 
-- **V2**　已实现复检、记忆、分层追踪与盲回放。后续需要独立标注留出集和真实账单校准。
-- **V3**　已实现确定性拓扑、风暴聚合、最小权限派单、只读补丁与同场景对比。仍需项目三真实探针演练。
-- **V4**　探索多服务并发诊断、跨事件经验复用和回归趋势分析。
+三次报告的快慢模型均为 `qwen3.8-flash`。按实验记录使用 `LLM_ENABLE_THINKING=false`，报告 JSON 未单独保存该开关。模型真实调用，工具返回合成观测，`backend_live` 在此表示供应商计量。单价未配置，费用未知。表中的总 Token 包含输入与输出，未单列缓存输入。每套数据为一次有限样本回放，无重复试验或置信区间。相同故障热启动、模拟审批和夹具复检不能证明线上泛化或修复能力。
+
+### rich24 · M13 前后
+
+[Before](chaos/eval_matrix_live24.md) · [逐例 JSON](chaos/eval_matrix_live24.json) → [After](chaos/eval_matrix_live24_after.md) · [逐例 JSON](chaos/eval_matrix_live24_after.json)。同一组 24 例，其中 9 例 L3。M13 补齐专家、复核和报告上下文，调整空返回与失败重规划。多项变更一起评估，无法拆分单项贡献。
+
+| 方法 | Top-1 前 → 后 | L3 前 → 后 | 平均步数前 → 后 | 平均定位秒前 → 后 |
+|---|---:|---:|---:|---:|
+| Single-LLM | 75.00% → 75.00% | — | 1 → 1 | 2.25 → 1.53 |
+| Naive ReAct | 91.67% → 91.67% | — | 1.04 → 1.04 | 1.69 → 1.70 |
+| Single-Cold | 62.50% → 58.33% | 88.89% → 88.89% | 6.92 → 4.71 | 39.73 → 27.31 |
+| Single-Warm | 75.00% → 62.50% | 77.78% → 88.89% | 5.62 → 3.79 | 34.08 → 23.90 |
+| Multi-Cold | 37.50% → 58.33% | 22.22% → 77.78% | 4.96 → 2.58 | 37.97 → 23.06 |
+| Multi-Warm | 62.50% → 66.67% | 66.67% → 88.89% | 2.75 → 1.92 | 23.84 → 17.08 |
+
+逐例统计 `matrix_comparison.cases` 下两个冷臂的 `prediction == "unknown"`，从 19/48（39.58%）降至 8/48（16.67%）。含基线的整批供应商总 Token 从 2,095,408 降至 1,492,239，减少 28.8%。Multi-Cold 的 L3 命中从 2/9 增至 7/9，但两个 Single 臂整体准确率下降，Naive ReAct 仍领先。入口日志尾部和链路动作名可能直接暴露故障线索，因此另建 hard12。
+
+### hard12 · 去捷径六臂评测
+
+[原始表格](chaos/eval_matrix_hard12_live.md) · [逐例与用量](chaos/eval_matrix_hard12_live.json) · [生成与防泄题检查](chaos/hard_suite.py)。4 例深埋故障、4 例级联、2 例证据不足、2 例错误记忆陷阱。入口末尾至少 30 行正常 INFO，采用中性告警与真实操作名，保留干扰提交。Single-LLM 读取告警和截断日志，Naive ReAct 可读入口日志与链路，图路径还可按权限检查其他来源。输入和工具预算不同，不能把差异全部归因于编排。两套场景和评分口径不同，不能串成版本提升曲线。
+
+| 方法 | Top-1 | L3 | 步数 | 平均 / P95 秒 | 平均输入 Token | 平均总 Token | 记忆命中 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Single-LLM | 16.67% | — | 1 | 1.53 / — | 1,039 | — | — |
+| Naive ReAct | 66.67% | — | 2 | 3.75 / — | 6,901 | — | — |
+| Single-Cold | 75.00% | 25% | 4.50 | 28.24 / 45.68 | 11,835 | 14,398.4 | 0% |
+| Single-Warm | 91.67% | 75% | 3.83 | 25.29 / 47.13 | — | 14,238.8 | 66.67% |
+| Multi-Cold | 75.00% | 25% | 2.50 | 23.74 / 55.25 | — | 16,373.7 | 0% |
+| Multi-Warm | 58.33% | 25% | 2.50 | 24.13 / 62.35 | — | 19,177.6 | 83.33% |
+| Adaptive-Cold | 66.67% | 25% | 3.50 | 26.95 / 50.24 | — | 15,323.1 | 0% |
+| Adaptive-Warm | 66.67% | 25% | 3.00 | 24.72 / 47.62 | — | 15,581.0 | 75% |
+
+整批 1,240,014 Token。破折号表示原摘要未列或不适用。Top-1 包括正确拒答。技术域、根因服务、影响类型与 Unknown 只看 10 个真故障，缺失计错。误确认率是已确认报告中的错误比例，拒答率只看 2 个负样本。每次正确成本按整臂总 Token 除以正确数。
+
+| 臂 | 技术域 | 根因服务 | 影响类型 | Unknown | 误确认 | 正确拒答 | Token / 正确 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Single-Cold | 80% | 80% | 70% | 20% | 12.50% | 100% | 19,197.9 |
+| Single-Warm | 80% | 90% | 90% | 10% | 0% | 100% | 15,533.3 |
+| Multi-Cold | 100% | 100% | 70% | 0% | 30% | 100% | 21,831.6 |
+| Multi-Warm | 80% | 80% | 60% | 20% | 33.33% | 50% | 32,875.9 |
+| Adaptive-Cold | 90% | 90% | 60% | 10% | 33.33% | 100% | 22,984.6 |
+| Adaptive-Warm | 90% | 90% | 70% | 10% | 30% | 50% | 23,371.5 |
+
+- **记忆**　Single-Warm 命中 11/12，冷对热错 0/12，陷阱抵抗 2/2，但唯一冷错且召回的案例仍错。Multi 与 Adaptive 的负迁移分别为 3/12 和 1/12，陷阱抵抗分别为 1/2 和 2/2。高召回率不保证更准确。
+- **归因**　Multi-Cold 技术域、根因服务均为 10/10，影响类型只有 7/10，区分直接依赖故障与跨服务传播仍是难点。
+- **路由**　冷臂 2 个 L1、6 个 L2 走 Single，4 个 L3 走 Multi，与预期分组一致率 12/12（100%）。相比 Multi-Cold，专家派单从 30 次降至 11 次（减少 63.3%），Top-1 从 75% 降至 66.67%。48 条级联告警归并为 4 组，降噪 91.67%。
+
+```powershell
+backend\.venv\Scripts\python.exe chaos/hard_suite.py --check
+backend\.venv\Scripts\python.exe chaos/eval_runner.py --mode mock --suite hard12 --compare-matrix --include-adaptive --output chaos/blind_local/hard12.json
+```
+
+离线命令仅验证流程。复现实验需另配模型、预算和授权，将模式改为 `llm-replay` 并更换输出路径，避免覆盖历史数据。
+
+## Qiwuji Java 商城 · Live 联调记录
+
+[本机靶场与 PowerShell 操作](labs/qiwuji/README.md) · [演练脚本](labs/qiwuji/live_drill.py) · [只读授权](labs/qiwuji/init_readonly_user.sql)。独立 Compose 覆盖层仅增加隔离标签与 MySQL 回环映射。先用 `--check-only` 验连通性，不调用模型。故障演练限授权的本机测试数据，使用独立锁连接或短暂停容器，finally 清理并设 60 秒看门狗。审批不会执行模型生成的命令。
+
+现场联调记录确认 Docker 容器、127.0.0.1:19090 的 Spring Boot Actuator / HikariCP 指标、MySQL 8.4 的 opsgraph_ro 只读访问。当前 [容器解析](backend/app/mcp_server/tools/logs.py) 优先精确名，Compose 标签有多个结果时仅接受唯一运行或暂停实例，否则拒绝歧义。[PromQL 客户端](backend/app/mcp_server/client.py) 将 step="60s" 规范为 60 秒。无 Jaeger 时返回空拓扑，缺少有效 P99 或错误率时不确认恢复。
+
+本机三份脱敏归档中，两次 MySQL 行锁各见 1 条锁等待、14 个进程，一次 Redis 暂停时目录接口 HTTP 200、健康检查 HTTP 503。面对现场并发异常，三次均返回 `partial_degraded / unknown`，无复检恢复记录。观测到症状不足以证实唯一根因。没有据此宣称 RabbitMQ 演练、Git 历史读取或自动修复成功。原始现场归档不公开，以上摘要与合成盲回放分开统计。

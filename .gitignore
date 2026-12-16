@@ -23,3 +23,5 @@ chaos/blind_*/
 .idea/
 .vscode/
 .DS_Store
+*.progress.jsonl
+labs/qiwuji/reports/

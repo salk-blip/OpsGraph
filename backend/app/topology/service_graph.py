@@ -164,6 +164,8 @@ def fetch_topology(client, *services: str) -> TopologyAnalysis:
                 traces.append(trace)
         except Exception as exc:
             logger.warning("Trace query unavailable (%s)", type(exc).__name__)
+    if not traces:
+        return TopologyAnalysis()
     try:
         return analyze_topology(traces)
     except Exception as exc:

@@ -3,7 +3,7 @@ import json
 import time
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from app.llm.router import Router
 
@@ -36,16 +36,50 @@ class BlindRouter(Router):
         if maximum < 64 or seconds <= 0 or self.calls >= self.settings.max_steps * 4 + 4:
             raise ReplayStop("request blocked by token, time or call limit")
         self.calls += 1
-        try:
-            result = super()._request(model, messages, schema, metrics,
-                                      timeout=min(seconds, 90), max_tokens=maximum)
-        except Exception as exc:
-            raise ReplayStop(f"provider or schema failure ({type(exc).__name__})") from None
-        if (metrics["usage_source"] != "provider" or
-                not all(type(metrics[k]) is int and metrics[k] >= 0
-                        for k in ("prompt_tokens", "completion_tokens")) or metrics["tokens"] <= 0):
-            raise ReplayStop("provider did not supply reliable prompt/completion usage")
-        self.remaining -= metrics["tokens"]
+        result = None
+        req_messages = list(messages)
+        acc_prompt = 0
+        acc_comp = 0
+        for attempt in range(3):
+            reserve = len(json.dumps(req_messages, ensure_ascii=False).encode()) + 256
+            maximum = min(1024, self.remaining - reserve)
+            seconds = self.deadline - time.monotonic()
+            if maximum < 64 or seconds <= 0:
+                raise ReplayStop("request blocked by token, time or call limit")
+            try:
+                result = super()._request(model, req_messages, schema, metrics,
+                                          timeout=min(seconds, 90), max_tokens=maximum)
+                if (metrics["usage_source"] != "provider" or
+                        not all(type(metrics[k]) is int and metrics[k] >= 0
+                                for k in ("prompt_tokens", "completion_tokens")) or metrics["tokens"] <= 0):
+                    raise ReplayStop("provider did not supply reliable prompt/completion usage")
+                acc_prompt += metrics["prompt_tokens"]
+                acc_comp += metrics["completion_tokens"]
+                self.remaining -= metrics["tokens"]
+                break
+            except ReplayStop:
+                raise
+            except ValidationError as exc:
+                if (metrics.get("usage_source") != "provider" or
+                        not all(type(metrics.get(k)) is int and metrics[k] >= 0
+                                for k in ("prompt_tokens", "completion_tokens")) or metrics.get("tokens", 0) <= 0):
+                    raise ReplayStop("provider did not supply reliable prompt/completion usage")
+                acc_prompt += metrics["prompt_tokens"]
+                acc_comp += metrics["completion_tokens"]
+                self.remaining -= metrics["tokens"]
+                if attempt == 2 or self.remaining < 256:
+                    raise ReplayStop(f"provider or schema failure ({type(exc).__name__})") from None
+                err_hint = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors()[:4])
+                req_messages.append({
+                    "role": "user",
+                    "content": f"Your previous JSON failed schema validation ({err_hint}). Return ONLY valid JSON strictly matching the schema.",
+                })
+            except Exception as exc:
+                if attempt < 2 and type(exc).__name__ in ("ReadTimeout", "ConnectTimeout", "RemoteProtocolError"):
+                    continue
+                raise ReplayStop(f"provider or schema failure ({type(exc).__name__})") from None
+        metrics.update(prompt_tokens=acc_prompt, completion_tokens=acc_comp,
+                       tokens=acc_prompt + acc_comp, usage_source="provider")
         if time.monotonic() >= self.deadline:
             raise ReplayStop("time budget exhausted")
         if self.remaining < 0:

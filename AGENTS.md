@@ -5,7 +5,7 @@ You are implementing **OpsGraph**, an autonomous hypothesis-driven AIOps agent f
 ## 1. Source of Truth
 Before writing any code, always read:
 - `docs/V1_SPEC.md`, `docs/V2_SPEC.md`, & `docs/V3_SPEC.md` — architecture, directory layout, Pydantic/LangGraph state contracts, MCP tool specs, SSE protocol, episodic memory, post-fix verification, Langfuse tracing, OTel topology graph, alert storm correlation, least-privilege multi-agent orchestration, and security guardrails.
-- `docs/MILESTONES.md`, `docs/MILESTONES_V2.md`, & `docs/MILESTONES_V3.md` — staged execution plan and mandatory verification commands.
+- `docs/MILESTONES.md`, `docs/MILESTONES_V2.md`, `docs/MILESTONES_V3.md`, `docs/MILESTONE_12_EVAL.md`, `docs/MILESTONE_13_BUGFIX.md`, `docs/MILESTONE_14_CORE.md`, `docs/MILESTONE_15_ADAPTIVE_MEMORY.md`, `docs/MILESTONE_16_HARD_BENCHMARK.md`, & `docs/MILESTONE_17_LIVE_QIWUJI.md` — staged execution plan, benchmark matrix, reliability fixes, dual-dimension RCA/capabilities/verifier, adaptive routing & memory governance, hard12 shortcut-free benchmark, live Qiwuji Java mall integration spec, and mandatory verification commands.
 
 Only work on the Milestone explicitly requested by the user. Do not jump ahead into later Milestones.
 Do NOT overwrite `frontend/` — the frontend has already been built and maintained separately; backend SSE events (`backend/app/schemas/events.py`) and HTTP routes must stay strictly compatible with `frontend/src/types/sse.ts`.

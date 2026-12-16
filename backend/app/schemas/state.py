@@ -62,7 +62,17 @@ class CausalEdge(BaseModel):
     relation: str
 
 
+class EvidenceClaim(BaseModel):
+    claim: str
+    supporting_evidence: list[str] = Field(default_factory=list)
+
+
 class RCAReport(BaseModel):
+    root_cause_domain: Literal["db", "cache_mq", "code_jvm", "network_config", "unknown"] | None = None
+    impact_type: Literal["isolated", "cascading", "unknown"] | None = None
+    root_service: str | None = None
+    failure_mechanism: str | None = None
+    evidence_claims: list[EvidenceClaim] = Field(default_factory=list)
     status: Literal["confirmed", "partial_degraded"]
     root_cause_category: Literal[
         "db", "cache_mq", "code_jvm", "network_config", "cascading", "unknown"
@@ -84,6 +94,13 @@ class IncidentFingerprint(BaseModel):
     top_log_templates: list[str] = Field(default_factory=list)
     effective_tools: list[str] = Field(default_factory=list)
     verified_runbook: str = ""
+    root_cause_domain: Literal["db", "cache_mq", "code_jvm", "network_config", "unknown"] | None = None
+    impact_type: Literal["isolated", "cascading", "unknown"] | None = None
+    root_service: str | None = None
+    trust_score: float = Field(default=1.0, ge=0, le=1)
+    status: Literal["active", "demoted", "revoked"] = "active"
+    negative_feedback_count: int = Field(default=0, ge=0)
+    evidence_count: int = Field(default=0, ge=0)
     similarity_score: float = Field(default=0.0, ge=0.0, le=1.0)
     created_at: str
 
@@ -156,7 +173,7 @@ class AIOpsState(TypedDict):
     evidence_board: Annotated[list[EvidenceItem], operator.add]
     tool_history: Annotated[list[ToolCallRecord], operator.add]
 
-    critic_verdict: Literal["continue", "replan", "sufficient", "budget_exceeded"]
+    critic_verdict: Literal["continue", "replan", "sufficient", "stalled", "budget_exceeded"]
     critic_feedback: str
     hallucination_retries: int
     step_count: int
@@ -169,13 +186,16 @@ class AIOpsState(TypedDict):
     approval_decision: dict[str, Any] | None
     recalled_memories: list[IncidentFingerprint]
     post_fix_verification: PostFixVerification | None
+    semantic_history_start: int
     reverify_reentries: int
     trace_id: str
     trace_url: str | None
     cost_usd: float
     scenario_id: str | None
     log_templates: list[str]
-    graph_mode: Literal["single", "multi_agent"]
+    resolved_graph_mode: Literal["single", "multi_agent"]
+    routing_reason: str
+    graph_mode: Literal["single", "multi_agent", "adaptive"]
     topology: TopologyAnalysis | None
     correlated_alerts: list[AlertPayload]
     incident_group: IncidentGroup | None

@@ -80,7 +80,9 @@ class MultiAgentNodes(Nodes):
     def _specialist(self, state, agent):
         if exhausted(state):
             return {"raw_tool_outputs": []}
+        topology = state.get("topology")
         action = self.router.ask("specialist", dict(
+            snapshot=state["initial_snapshot"], topology=topology.model_dump() if topology else {},
             **context(state), specialist=agent, reason=state["delegation_reason"],
             allowed_tools=sorted(ALLOWED_TOOLS[agent]),
             history=[r.model_dump() for r in state["tool_history"]]))

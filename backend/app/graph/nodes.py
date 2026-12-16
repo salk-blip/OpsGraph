@@ -1,12 +1,15 @@
 import hashlib
 import json
 import math
+import re
 import time
 from datetime import datetime, timezone
+from typing import Literal
 
 from langgraph.config import get_stream_writer
 from langgraph.types import interrupt
 
+from app.graph.verifier import check_memory_conflicts, propagation_signals, verify_rca_report
 from app.llm.router import COUNT_CODE, TOOLS, Router
 from app.topology.service_graph import fetch_topology
 from app.observability.tracer import span
@@ -40,13 +43,120 @@ def templates(summary):
     return [line.partition("x ")[2] for line in lines[:3]]
 
 
+def select_execution_route(state: AIOpsState) -> tuple[Literal["single", "multi_agent"], str]:
+    mode = state["graph_mode"]
+    if mode != "adaptive":
+        return mode, "Explicit graph mode"
+    storm, propagation = propagation_signals(state)
+    if storm:
+        return "multi_agent", "Cross-service alert storm"
+    if propagation:
+        return "multi_agent", "Multi-hop propagation"
+    return "single", "No cross-service storm or multi-hop propagation"
+
+
 def context(s):
+    warnings, memories = [], []
+    for item in s.get("recalled_memories", []):
+        conflicts = check_memory_conflicts([item], s)
+        if conflicts:
+            warnings.extend(conflicts)
+        else:
+            memories.append(item.model_dump())
     return dict(service=s["initial_snapshot"]["service"],
                 alert=s["alert"].model_dump(), hypotheses=[h.model_dump() for h in s["hypotheses"]],
                 evidence=[e.model_dump() for e in s["evidence_board"]],
                 feedback=s["critic_feedback"],
-                recalled_memories=[m.model_dump() for m in s.get("recalled_memories", [])],
+                recalled_memories=memories, memory_conflict_warnings=warnings,
                 reverify_reentries=s.get("reverify_reentries", 0))
+
+
+def impact_context(s):
+    topology = s.get("topology")
+    alerts = s.get("correlated_alerts", [])
+    affected = sorted({s["alert"].service, *(a.service for a in alerts)})
+    summary = {}
+    if topology:
+        summary = dict(suspect_roots=topology.suspect_roots[:8],
+                       propagation_paths=[path[:12] for path in topology.propagation_paths[:8]],
+                       nodes=[dict(service=n.service, role=n.role) for n in topology.nodes[:32]])
+    return dict(topology=summary, correlated_alerts=dict(count=len(alerts), affected_services=affected[:32]))
+
+
+def tool_guidance(name, snapshot):
+    caps = snapshot.get("capabilities", {})
+    if name == "query_prometheus":
+        names = ", ".join(snapshot.get("metric_names", [])[:12])
+        mapping = json.dumps(caps.get("metrics_by_service", {}), ensure_ascii=False)[:512]
+        return ('Use {service="<svc>"} with a known service and default window. '
+                f'Observed metrics: {names or "none"}. metrics_by_service: {mapping}. Switch to logs or traces instead of guessing.')
+    if name == "inspect_mysql_readonly":
+        if caps.get("mysql_available") is False:
+            return "MySQL unavailable, skip even SHOW PROCESSLIST and switch to logs or traces."
+        return ("Use one read-only statement: SHOW PROCESSLIST, SHOW ENGINE INNODB STATUS "
+                "or EXPLAIN SELECT ... . Switch sources if unavailable.")
+    if name == "query_otel_traces":
+        return "Use a known service, default window and integer limit 1..20, or check container logs."
+    if name == "fetch_container_logs":
+        return "Use an observed container name and default window, or check traces."
+    if name == "get_git_recent_diff" and caps.get("git_available") is False:
+        return "Git history unavailable. Switch to logs."
+    return "Check allowed arguments or switch to a different permitted observation."
+
+
+def semantic_key(name, args):
+    if name == "query_prometheus":
+        query = str(args.get("query", ""))
+        # Ignore whitespace outside quoted label values only.
+        query = re.sub(r'"(?:\\.|[^"\\])*"|\s+', lambda m: m[0] if m[0].startswith('"') else "", query)
+        query = re.sub(r"^([A-Za-z_:][\w:]*)\{\}$", r"\1", query)
+        return re.sub(r'^\{__name__="([\w:]+)"\}$', r"\1", query)
+    if name == "fetch_container_logs":
+        return args.get("container"), args.get("start"), args.get("end")
+    if name == "query_otel_traces":
+        return args.get("service"), args.get("errors_only", False), args.get("min_duration_ms", 0)
+    if name == "inspect_mysql_readonly":
+        return " ".join(str(args.get("sql", "")).lower().strip().removesuffix(";").split())
+    return None
+
+
+def sql_family(sql):
+    return re.sub(r"'[^']*'|\b\d+\b", "?", sql.replace("show full processlist", "show processlist"))
+
+
+def redundant(name, args, state):
+    caps = state["initial_snapshot"].get("capabilities", {})
+    if name == "inspect_mysql_readonly" and caps.get("mysql_available") is False:
+        return True
+    if name == "get_git_recent_diff" and caps.get("git_available") is False:
+        return True
+    key = semantic_key(name, args)
+    for prior in state["tool_history"][state.get("semantic_history_start", 0):]:
+        if prior.tool_name != name:
+            continue
+        empty = (prior.error or "").startswith("No observations")
+        if name == "get_git_recent_diff" and prior.success:
+            limit = args.get("limit", 3)
+            if type(limit) is int and prior.args.get("limit", 3) >= limit:
+                return True
+        if key is None or (name == "fetch_container_logs" and not (prior.success or empty)):
+            continue
+        previous = semantic_key(name, prior.args)
+        if previous == key:
+            return True
+        if name == "inspect_mysql_readonly" and (empty or (prior.error or "").startswith("MySQL unavailable")):
+            if sql_family(previous) == sql_family(key):
+                return True
+    return False
+
+
+def failure_streak(history):
+    count = 0
+    for record in reversed(history):
+        if record.success:
+            break
+        count += 1
+    return count
 
 
 class Nodes:
@@ -70,8 +180,14 @@ class Nodes:
                     error_rate=latest.get("error_rate", "N/A"),
                     recent_commits=[c["subject"] for c in snap["commits"]],
                     alert_service=s["alert"].service)
-        emit("snapshot_ready", **snap)
         topology = fetch_topology(self.client, service)
+        snap["known_services"] = sorted({service, s["alert"].service, *(n.service for n in topology.nodes)})[:32]
+        caps = self.client.discover_capabilities(service, snap["known_services"])
+        snap.update(capabilities=caps, known_services=caps["available_services"],
+                    metric_names=list(dict.fromkeys(snap["metric_names"] + caps["metric_names"]))[:32])
+        mode, reason = select_execution_route(dict(s, topology=topology))
+        snap.update(routing_mode=mode, routing_reason=reason)
+        emit("snapshot_ready", **snap)
         if topology.nodes:
             emit("topology_analyzed", **topology.model_dump())
         patterns = []
@@ -81,10 +197,12 @@ class Nodes:
             except Exception:
                 pass  # Title-only recall remains possible when logs are unavailable.
         matches = self.memory.search(s["alert"].service, s["alert"].title, patterns,
-                                     top_k=2, min_score=self.client.settings.memory_min_score)
+                                     top_k=2, min_score=self.client.settings.memory_min_score,
+                                     min_trust=self.client.settings.memory_min_trust)
         if matches:
             emit("memory_recalled", matches=matches, count=len(matches))
-        return dict(initial_snapshot=snap, topology=topology, recalled_memories=matches, log_templates=patterns)
+        return dict(initial_snapshot=snap, topology=topology, recalled_memories=matches, log_templates=patterns,
+                    resolved_graph_mode=mode, routing_reason=reason)
 
     def planner_node(self, s):
         if exhausted(s):
@@ -124,12 +242,18 @@ class Nodes:
         extra, metrics, artifact, error = {}, {}, None, None
         preview = ""
         patch = None
-        if self.specialist_tools is not None and name not in self.specialist_tools.get(agent, ()):
+        if agent is not None and name not in (self.specialist_tools or {}).get(agent, ()):
             error = f"Permission denied: {agent} cannot call {name}"
             with span("tool_call", name) as denied:
                 denied["status"] = "denied"
         elif any(r.call_hash == digest for r in s["tool_history"]):
             error = "Duplicate call blocked"
+            with span("tool_call", name) as duplicate:
+                duplicate["status"] = "duplicate"
+        elif redundant(name, args, s):
+            error = "Semantic duplicate call blocked. " + tool_guidance(name, s["initial_snapshot"])
+            with span("tool_call", name) as duplicate:
+                duplicate["status"] = "duplicate"
         else:
             try:
                 if name not in TOOLS:
@@ -183,6 +307,10 @@ class Nodes:
                     error = "No observations"
             except Exception as exc:
                 error = f"{name} failed: {type(exc).__name__}"
+                if name == "inspect_mysql_readonly" and isinstance(exc, ConnectionError):
+                    error = "MySQL unavailable"
+            if error:
+                error += ". " + tool_guidance(name, s["initial_snapshot"])
         record = ToolCallRecord(step=step, tool_name=name, args=args, call_hash=digest,
                                 latency_ms=int((time.monotonic()-started)*1000), success=not error,
                                 artifact_id=artifact, error=error)
@@ -213,9 +341,16 @@ class Nodes:
 
     def critic_verifier_node(self, s):
         if not exhausted(s):
-            if not s["tool_history"][-1].success:
-                return dict(critic_verdict="replan", critic_feedback=s["tool_history"][-1].error)
-            inputs = dict(**context(s), pending=s["pending_tool_calls"])
+            failures = failure_streak(s["tool_history"])
+            pending = s["pending_tool_calls"]
+            if failures and (not s["evidence_board"] or failures < 2):
+                error = s["tool_history"][-1].error
+                if failures >= 3:
+                    return dict(critic_verdict="stalled", critic_feedback="No usable evidence. " + error)
+                return dict(critic_verdict="continue" if pending else "replan", critic_feedback=error)
+            inputs = dict(**context(s), **impact_context(s), pending=pending)
+            if failures:
+                inputs.update(feedback=s["tool_history"][-1].error, consecutive_failures=failures)
             if s.get("active_specialist"):
                 inputs.update(specialist=s["active_specialist"], reason=s["delegation_reason"])
             result = self.router.ask("critic", inputs)
@@ -223,7 +358,12 @@ class Nodes:
                 verdict = result.verdict
                 if verdict == "continue" and not s["pending_tool_calls"]:
                     verdict = "replan"
-                return dict(critic_verdict=verdict, critic_feedback=result.feedback)
+                feedback = result.feedback
+                if failures:
+                    feedback += " " + inputs["feedback"]
+                    if failures >= 3 and verdict != "sufficient":
+                        return dict(critic_verdict="stalled", critic_feedback=feedback)
+                return dict(critic_verdict=verdict, critic_feedback=feedback)
         return dict(critic_verdict="budget_exceeded", critic_feedback="诊断预算已耗尽")
 
     def rca_report_node(self, s):
@@ -232,19 +372,21 @@ class Nodes:
         report = RCAReport(status="partial_degraded", root_cause_category="unknown",
                            root_cause_summary=s["critic_feedback"] or "证据不足",
                            confidence=0, cited_evidence_ids=sorted(valid))
-        if valid and not exhausted(s):
+        if valid and not exhausted(s) and s.get("critic_verdict") != "stalled":
+            conflicts = []
             for retries in range(3):
-                candidate = self.router.ask("report", dict(**context(s), valid_ids=sorted(valid),
-                                                            correction_attempt=retries))
+                candidate = self.router.ask("report", dict(**context(s), **impact_context(s), valid_ids=sorted(valid),
+                                                            correction_attempt=retries, verification_errors=conflicts))
                 if exhausted(s, self.router.used):
                     report.root_cause_summary = "诊断预算已耗尽"
                     break
-                if set(candidate.cited_evidence_ids).issubset(valid) and candidate.cited_evidence_ids:
+                conflicts = verify_rca_report(candidate, s)
+                if not conflicts:
                     report = candidate
                     break
                 if retries == 2:
                     report.cited_evidence_ids = [i for i in candidate.cited_evidence_ids if i in valid]
-                    report.root_cause_summary = "引用未通过验证，仅保留已核实证据"
+                    report.root_cause_summary = "证据一致性校验未通过，仅保留已核实引用"
         if report.status != "confirmed":
             report.remediation = None
         else:
@@ -308,7 +450,7 @@ class Nodes:
         update["critic_feedback"] = summary
         count = s.get("reverify_reentries", 0)
         if count < settings.max_reverify_reentries and not exhausted(s):
-            update.update(reverify_reentries=count + 1, critic_verdict="replan",
+            update.update(semantic_history_start=len(s["tool_history"]), reverify_reentries=count + 1, critic_verdict="replan",
                           approval_decision=None, recalled_memories=[], rca_report=None)
         else:
             report = s["rca_report"].model_copy(update=dict(
@@ -325,10 +467,15 @@ class Nodes:
                 and (s.get("approval_decision") or {}).get("approved") is True
                 and check and check.status == "recovered"):
             return {}
-        if report.root_cause_category != "unknown":
+        if (report.root_cause_category != "unknown" and report.cited_evidence_ids
+                and report.confidence >= self.client.settings.memory_min_confidence
+                and not verify_rca_report(report, s)):
             tools = list(dict.fromkeys(e.source_tool for e in s["evidence_board"]
                                       if e.id in report.cited_evidence_ids))
             self.memory.save(IncidentFingerprint(
+                trust_score=min(1., max(.5, report.confidence)), evidence_count=len(report.cited_evidence_ids),
+                root_cause_domain=report.root_cause_domain, impact_type=report.impact_type,
+                root_service=report.root_service,
                 case_id=s["thread_id"], service=s["alert"].service, alert_title=s["alert"].title,
                 root_cause_category=report.root_cause_category, root_cause_summary=report.root_cause_summary,
                 top_log_templates=s.get("log_templates", []), effective_tools=tools,

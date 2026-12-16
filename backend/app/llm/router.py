@@ -92,10 +92,13 @@ class Router:
         key = self.settings.llm_api_key.get_secret_value()
         if not key:
             raise ValueError("Missing LLM_API_KEY")
+        payload = dict(model=model, messages=messages, **options,
+                       response_format={"type": "json_object"})
+        if self.settings.llm_enable_thinking is not None:
+            payload["enable_thinking"] = self.settings.llm_enable_thinking
         response = httpx.post(str(self.settings.llm_base_url).rstrip("/") + "/chat/completions",
                               headers={"Authorization": f"Bearer {key}"}, timeout=timeout,
-                              json=dict(model=model, messages=messages, **options,
-                                        response_format={"type": "json_object"}))
+                              json=payload)
         response.raise_for_status()
         body = response.json()
         content = body["choices"][0]["message"]["content"]

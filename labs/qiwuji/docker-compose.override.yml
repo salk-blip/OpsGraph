@@ -1,0 +1,14 @@
+services:
+  mysql:
+    ports:
+      - "127.0.0.1:${OPSGRAPH_LAB_MYSQL_PORT:-13306}:3306"
+    labels: &lab
+      opsgraph.chaos: enabled
+  mall:
+    labels: *lab
+  redis:
+    labels: *lab
+  rabbitmq:
+    labels: *lab
+  channel:
+    labels: *lab
